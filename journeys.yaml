@@ -1,12 +1,8 @@
 journeys:
-  - test.journey.yaml
+  - default.journey.yaml
 targets:
-  - name: cflare_prod
+  - name: cflare
     type: cloudflare
-    enabled: true
-    valid_host_list:
-      - yourdomain.com
-  - name: cfront_prod
-    type: cloudfront
     enabled: false
-    valid_host_list: []
+    valid_host_list:
+      - example.com
