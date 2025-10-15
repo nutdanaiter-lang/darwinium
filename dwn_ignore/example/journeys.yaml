@@ -1,0 +1,12 @@
+journeys:
+  - example.journey.yaml
+targets:
+  - name: cflare_prod
+    type: cloudflare
+    enabled: true
+    valid_host_list:
+      - example.com
+  - name: cfront_prod
+    type: cloudfront
+    enabled: false
+    valid_host_list: []

@@ -1,0 +1,20 @@
+api_version: darwinium.com/api/journey/v1
+journey_name: test
+steps:
+  - step_name: test
+    proxy_event:
+      url: /login
+      host: yourdomain.com
+      method: GET
+      url_match_type: Exact
+      request:
+        multipart_body_rules: []
+        header_rules: []
+        url_rule:
+          query: []
+      response:
+        multipart_body_rules: []
+        header_rules: []
+    event_type: misc_other
+snippets: []
+cookies: []

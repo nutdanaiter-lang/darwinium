@@ -1,0 +1,123 @@
+api_version: darwinium.com/api/journey/v1
+journey_name: example
+steps:
+  - step_name: example_get
+    proxy_event:
+      url: /
+      host: cy-began.com
+      method: GET
+      url_match_type: Exact
+      request:
+        multipart_body_rules: []
+        header_rules: []
+        url_rule:
+          query: []
+      response:
+        header_rules: []
+        body_rule:
+          html:
+            - name: /html/head
+              apply_template:
+                name: inject_dwn_profiling
+                arguments:
+                  - name: profiling_in_header
+                    value: fetch
+                  - name: device_sensor
+                    value: false
+                  - name: geo_location
+                    value: false
+                  - name: sensor_bm
+                    value: true
+                  - name: touch_bm
+                    value: true
+                  - name: mouse_bm
+                    value: true
+                  - name: key_bm
+                    value: true
+            - name: //input[@id='email']
+              apply_template:
+                name: key_bm_map
+                arguments:
+                  - name: key_bm_attrib
+                    value: EMAIL
+    event_type: page_land
+    decision_strategy:
+      name: st_get
+      dependencies: []
+      execute_code: src/example.strategy
+    models:
+      - name: ft_get
+        dependencies: []
+        generate_features_from: src/example.feature.yaml
+      - name: rl_get
+        dependencies:
+          - ft_get
+        execute_code: src/example.rules
+  - step_name: example_post
+    proxy_event:
+      url: /
+      host: cy-began.com
+      method: POST
+      url_match_type: Exact
+      request:
+        multipart_body_rules:
+          - name: email
+            extract_to_attribute: identity['ACCOUNT'].email['PERSONAL'].email
+        header_rules:
+          - name: dwnidentifier
+            inject:
+              from_attribute: identifier
+              mode: OverwriteOrInsertContent
+        url_rule:
+          query: []
+        dependencies:
+          - example_get.PROFILING
+      response:
+        header_rules:
+          - name: location
+            extract_to_attribute: custom.general_purpose['location']
+        multipart_body_rules: []
+    event_type: misc_other
+    decision_strategy:
+      name: st_post
+      dependencies: []
+      execute_code: src/example.strategy
+    models:
+      - name: ft_post
+        dependencies:
+          - LOCAL.REQUEST
+        generate_features_from: src/example.feature.yaml
+      - name: rl_post
+        dependencies:
+          - ft_post
+          - LOCAL.REQUEST
+        execute_code: src/example.rules
+    import_dependencies:
+      - example_get.PROFILING
+  - step_name: example_api
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: api_request
+    decision_strategy:
+      name: st_api
+      dependencies: []
+      execute_code: src/example.strategy
+    models:
+      - name: ft_api
+        dependencies: []
+        generate_features_from: src/example.feature.yaml
+      - name: rl_api
+        dependencies:
+          - ft_api
+        execute_code: src/example.rules
+snippets:
+  - dwn_profiling.snippet
+cookies:
+  - name: dwndvc
+    generate: true
+    scope: device_only
+    max_age: 28512000
+  - name: dwnjrn
+    generate: true
+    scope: session_only

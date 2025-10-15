@@ -1,0 +1,289 @@
+api_version: darwinium.com/api/snippet/v1
+snippets:
+  - name: inject_dwn_profiling
+    display_name: Inject darwinium profiling
+    scope: html/operation
+    arguments:
+        #for now, name could be one of [ fp, mouse, sensor, touch, key ]
+      - name: key_bm
+        display_name: Enable keyboard biometrics
+        #type can be 'xpath' | 'string' | 'attribute' | 'context' | 'bool'
+        #we will add more of these as we move forward
+        type: boolean
+        default: true
+      - name: mouse_bm
+        display_name: Enable mouse biometrics
+        type: boolean
+        default: true
+      - name: touch_bm
+        display_name: Enable touch biometrics
+        type: boolean
+        default: true
+      - name: sensor_bm
+        display_name: Enable sensor biometrics
+        type: boolean
+        default: true
+      - name: geo_location
+        display_name: Enable geolocation
+        type: boolean
+        default: false
+        documentation: |
+          Denotes whether profiling will attempt to profile details on the device geo. This has an effect in some browsers where permissions may be asked whether the user accepts providing geolocation
+      - name: device_sensor
+        display_name: Enable device_sensor(mainly for iOS)
+        type: boolean
+        default: false
+      - name: profiling_in_header
+        display_name: request method with profiling in header
+        type: list
+        options:
+          - fetch
+          - ajax
+          - none
+        default: fetch
+        documentation: |
+          Use this parameter when sending profiling information in header for this type of requests
+    mode: Merge
+    validation: |
+      if(item !== undefined && item.name !== undefined){
+        return item.name == "/html/body";
+      }
+      return false;
+    template:
+      - name: "{{name}}"
+        inject:
+          ## append the JS at the end of body
+          mode: AfterContent
+          template_from_file: fpjs/dwn_profiling.js
+          template_parameters:
+            - key: key_bm
+              value: "{{key_bm}}"
+              data_type: Bool
+            - key: mouse_bm
+              value: "{{mouse_bm}}"
+              data_type: Bool
+            - key: touch_bm
+              value: "{{touch_bm}}"
+              data_type: Bool
+            - key: sensor_bm
+              value: "{{sensor_bm}}"
+              data_type: Bool
+            - key: dwn_fp_method
+              value: "{{profiling_in_header}}"
+              data_type: String
+            - key: geo_location_enabled
+              value: "{{geo_location}}"
+              data_type: Bool
+            - key: device_sensor_enabled
+              value: "{{device_sensor}}"
+              data_type: Bool
+    
+  - name: dwn_name
+    display_name: Bind Input/Text field value to profiling request
+    scope: html/operation
+    arguments:
+      - name: dwn_name
+        display_name: Darwinium Attribute Name
+        type: string
+        documentation: |
+          if you want to send this input field value back to server, give it a name, server can extract it and map the name to customer desired  attribute in the event, "none" means don't send
+    mode: Merge
+    # always true, so we can add dwn_name on any tags
+    validation: |
+      return true;
+    template:
+      - name: "{{name}}/@dwn_name"
+        inject:
+          mode: OverwriteOrInsertContent
+          content: "{{dwn_name}}"
+    
+  - name: key_bm_map
+    display_name: Enable keyboard biometrics for input text field
+    scope: html/operation
+    arguments:
+      - name: key_bm_attrib
+        display_name: Biometrics Context
+        type: context
+        context: BiometricsContext
+    mode: Merge
+    validation: |
+      if(item !== undefined && item.name !== undefined){
+        let itemXpathTokens = item.name.split('/');
+        let lastItem = itemXpathTokens[itemXpathTokens.length-1];
+        return lastItem.indexOf('input') > -1 || lastItem.indexOf('textarea') > -1;
+      }
+      return false;
+    template:
+      - name: "{{name}}/@onfocus"
+        inject:
+          content: dwn_ns.field_focus(this, '{{key_bm_attrib}}')
+          mode: OverwriteOrInsertContent
+
+  - name: dwn_submit
+    display_name: Send profiling data to URL on event
+    scope: html/operation
+    arguments:
+      - name: profiling_url
+        display_name: Profiling url
+        type: string
+        default: "/dwn/profiling"
+      - name: trigger_event
+        display_name: Trigger Event
+        type: list
+        options:
+          - click
+          - focus
+        default: "click"
+    mode: Merge
+    # always true, so we can add dwn_submit on any tags
+    validation: |
+      return true;
+    # the template to apply, relative to "item"
+    template:
+      - name: "{{name}}/@dwn_submit"
+        inject:
+          mode: OverwriteOrInsertContent
+          content: "{{profiling_url}},{{trigger_event}}"
+    
+  - name: log_enable
+    display_name: Enable log for certain module
+    scope: html/operation
+    arguments:
+      # current value [main, key_bm, mouse_bm, sensor_bm, touch_bm, secure_id, os_browser, webrtc, other]
+      - name: log_for
+        display_name: Log for which module
+        #type can be 'xpath' | 'string' | 'attribute' | 'context'
+        #we will add more of these as we move forward
+        type: list
+        options:
+          - main
+          - key_bm
+          - mouse_bm
+          - sensor_bm
+          - touch_bm
+          - secure_id
+          - os_browser
+          - webrtc
+          - other
+        default: "main"
+    mode: Merge
+    validation: |
+      if(item !== undefined && item.name !== undefined){
+        return item.name === "/html/body";
+      }
+      return false;
+    template:
+      - name: "{{name}}"
+        inject:
+          mode: BeforeContent
+          content: <script> var dwn_ns = dwn_ns || {}; dwn_ns['enable_log_{{log_for}}'] = true;</script>
+    
+  - name: set_no_cache_header
+    display_name: Set no_cache for the request
+    scope: header/operation
+    mode: Merge
+    validation: |
+      if(item !== undefined && item.name !== undefined && item.name === "Cache-Control") {
+        return true;
+      }
+      return false;
+    template:
+      - name: Cache-Control
+        inject:
+          content: no-cache, no-store
+          mode: OverwriteOrInsertContent
+    
+  - name: key_bm_map_delay
+    display_name: Enable Keyboard Biometrics for input text fields which is generated by JS
+    scope: html/operation
+    arguments:
+      - name: field_selector
+        display_name: Input field query selector
+        type: string
+        documentation: |
+          selector for querySelector, e.g. form input[name='username'], notes: using single quote, no '@'before name
+      - name: bm_context
+        display_name: Biometrics Context
+        type: context
+        context: BiometricsContext
+      - name: dwn_name
+        display_name: Darwinium Attribute Name
+        type: string
+        default: "none"
+        documentation: |
+          if you want to send this input field value back to server, give it a name, server can extract it and map the name to customer desired  attribute in the event, "none" means don't send
+    mode: Merge
+    validation: |
+      if(item !== undefined && item.name !== undefined){
+        return item.name == "/html/body";
+      }
+      return false;
+    template:
+      - name: "{{name}}"
+        inject:
+          mode: BeforeContent
+          content: >-
+              <script>
+              var dwn_ns = dwn_ns || {}; dwn_ns["bm_fields"] = dwn_ns["bm_fields"] || [];
+              dwn_ns["bm_fields"].push({"selector":"{{field_selector}}","context":"{{bm_context}}","dwn_name":"{{dwn_name}}"});
+              </script>
+
+  - name: dwn_submit_delay
+    display_name: Call profiling request when click submit button which is generated by JS
+    scope: html/operation
+    arguments:
+      - name: field_selector
+        display_name: Input field query selector
+        type: string
+        documentation: |
+          selector for querySelector, e.g. form input[name='username'], notes: using single quote, no '@'before name
+      - name: profiling_url
+        display_name: Profiling url
+        type: string
+        default: "/dwn/profiling"
+    mode: Merge
+    validation: |
+      if(item !== undefined && item.name !== undefined){
+        return item.name == "/html/body";
+      }
+      return false;
+    template:
+      - name: "{{name}}"
+        inject:
+          mode: BeforeContent
+          content: >-
+              <script>
+              var dwn_ns = dwn_ns || {}; dwn_ns["bm_fields"] = dwn_ns["bm_fields"] || [];
+              dwn_ns["bm_fields"].push({"selector":"{{field_selector}}","profiling_url":"{{profiling_url}}"});
+              </script>
+
+  - name: dwn_profiling_delay
+    display_name: Automatical profiling with certain time delay
+    scope: html/operation
+    arguments:
+      - name: profiling_url
+        display_name: Profiling url
+        type: string
+        default: "/dwn/profiling"
+      - name: delay_time
+        display_name: Delay time
+        type: string
+        default: 5
+        documentation: |
+          Delay time in seconds, after certain time, profiling will be triggered automatically
+    mode: Merge
+    validation: |
+      if(item !== undefined && item.name !== undefined){
+        return item.name == "/html/body";
+      }
+      return false;
+    template:
+      - name: "{{name}}"
+        inject:
+          mode: BeforeContent
+          content: |-
+              <script>
+              var dwn_ns = dwn_ns || {};
+              dwn_ns["dwn_profiling"] = {"timeout":{{delay_time}},"profiling_url":"{{profiling_url}}"};
+              </script>
+

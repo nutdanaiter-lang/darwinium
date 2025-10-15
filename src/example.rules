@@ -1,0 +1,31 @@
+version: 1
+checksum: Re1bXQOQ+bZzF1szKhmORA==
+decision_type: scoringModel
+rules:
+  - type: namedCondition
+    properties:
+      name: ExampleRule1
+      condition: 1>0
+      signal: ExampleRule1
+      category: Example
+      score: "100"
+      comment: ""
+    children: []
+  - type: namedCondition
+    properties:
+      name: ExampleRule2
+      condition: 1>0
+      signal: ExampleRule2
+      category: Example
+      score: "-50"
+      comment: ""
+    children: []
+  - type: namedCondition
+    properties:
+      name: Journey_has_many_Steps
+      condition: outcome['CHAMPION'].features.general['vlcof_jrnid'] > 2
+      signal: Journey has many Steps
+      category: ""
+      score: 0
+      comment: ""
+    children: []
