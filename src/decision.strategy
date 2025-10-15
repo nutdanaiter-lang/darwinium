@@ -1,0 +1,17 @@
+version: 2
+checksum: ZqnnsfA48yzJtQfQCWFDsQ==
+decision_type: decisionOutcome
+rules:
+  - type: condition
+    condition: modelScore('general') <= -500
+    signal: RISK_DETECTED
+    category: Risk
+    remediations:
+      - type: terminate
+        disposition: reject
+  - type: condition
+    condition: "true"
+    signal: ALWAYS
+    remediations:
+      - type: terminate
+        disposition: pass

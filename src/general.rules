@@ -1,0 +1,810 @@
+version: 2
+checksum: 4+1DEFAULTuuoYfxCbTkCA==
+decision_type: scoringModel
+rules:
+  - type: group
+    condition: 'true'
+    name: General
+    children:
+      - type: condition
+        condition: 'true'
+        signal: ALWAYS
+        category: GENERAL
+        comment: Always true condition. Useful to confirm ruleset ran and as a starting
+          bias for the score
+        score: 500
+  - type: group
+    condition: 'true'
+    name: Label checks
+    children:
+      - type: condition
+        condition: checkLabelAnyOf('allow_list', [identity[ACCOUNT].customer_token.customer_token])
+        signal: LABEL_ALLOWLIST_ON_ACCOUNT
+        category: LABEL_ALLOWLIST
+        comment: A allow_list label was previously added to this ACCOUNT
+        score: 2000
+      - type: condition
+        condition: checkLabelAnyOf('allow_list', [profiling.device.identifier])
+        signal: LABEL_ALLOWLIST_ON_DEVICE
+        category: LABEL_ALLOWLIST
+        comment: A allow_list label was previously added to this DEVICE
+        score: 2000
+      - type: condition
+        condition: checkLabelAnyOf('allow_list', [profiling.tcp_connection[HTTPS_PROFILING].ip_address,profiling.tcp_connection[PRIMARY].ip_address])
+        signal: LABEL_ALLOWLIST_ON_IP
+        category: LABEL_ALLOWLIST
+        comment: A allow_list label was previously added to this IP
+        score: 2000
+      - type: condition
+        condition: checkLabelAnyOf('block_list', [identity[ACCOUNT].customer_token.customer_token])
+        signal: LABEL_BLOCKLIST_ON_ACCOUNT
+        category: LABEL_BLOCKLIST
+        comment: A block_list label was previously added to this ACCOUNT
+        score: -2000
+      - type: condition
+        condition: checkLabelAnyOf('block_list', [profiling.device.identifier])
+        signal: LABEL_BLOCKLIST_ON_DEVICE
+        category: LABEL_BLOCKLIST
+        comment: A block_list label was previously added to this DEVICE
+        score: -2000
+      - type: condition
+        condition: checkLabelAnyOf('block_list', [profiling.tcp_connection[HTTPS_PROFILING].ip_address,profiling.tcp_connection[PRIMARY].ip_address])
+        signal: LABEL_BLOCKLIST_ON_IP
+        category: LABEL_BLOCKLIST
+        comment: A block_list label was previously added to this IP
+        score: -2000
+      - type: condition
+        condition: checkLabelAnyOf('watch_list', [identity[ACCOUNT].customer_token.customer_token])
+        signal: LABEL_WATCHLIST_ON_ACCOUNT
+        category: LABEL_WATCHLIST
+        comment: A watch_list label was previously added to this ACCOUNT
+        score: -250
+      - type: condition
+        condition: checkLabelAnyOf('watch_list', [profiling.device.identifier])
+        signal: LABEL_WATCHLIST_ON_DEVICE
+        category: LABEL_WATCHLIST
+        comment: A watch_list label was previously added to this DEVICE
+        score: -250
+      - type: condition
+        condition: checkLabelAnyOf('watch_list', [profiling.tcp_connection[HTTPS_PROFILING].ip_address,profiling.tcp_connection[PRIMARY].ip_address])
+        signal: LABEL_WATCHLIST_ON_IP
+        category: LABEL_WATCHLIST
+        comment: A watch_list label was previously added to this IP
+        score: -250
+  - type: group
+    condition: 'true'
+    name: Device
+    children:
+      - type: group
+        condition: profiling.source = 'android_sdk'
+        name: Android Device
+        comment: Android Profiling
+        children:
+          - type: condition
+            condition: profiling.android.system.is_jailbroken = TRUE
+            signal: ANDROID_ROOTED
+            category: ROOT_DETECTION
+            comment: Darwinium has enough evidence to declare device rooted
+            score: -1000
+          - type: condition
+            condition: has(profiling.android.system.root_detection_signals, 'root_magisk')
+              OR has(profiling.android.system.root_detection_signals, 'root_rma')
+            signal: ANDROID_ROOT_MANAGER_APP
+            category: ROOT_DETECTION
+            comment: Package scan reveals a root management app installed on device
+            score: -500
+          - type: condition
+            condition: has(profiling.android.system.boot_state, 'boot_orange')
+            signal: ANDROID_ORANGE_BOOT_STATE
+            category: ROOT_DETECTION
+            comment: Boot loader is unlocked, integrity can't be verified. Often done
+              to root.
+            score: -500
+          - type: condition
+            condition: has(profiling.android.system.boot_state, 'boot_yellow')
+            signal: ANDROID_YELLOW_BOOT_STATE
+            category: ROOT_DETECTION
+            comment: Boot loader is locked but with custom root of trust set
+            score: -500
+          - type: condition
+            condition: profiling.android.system.frida_port > 0
+            signal: ANDROID_FRIDA_PORT
+            category: ROOT_DETECTION
+            comment: Frida an app manipulation tool allowing injection
+            score: -500
+          - type: condition
+            condition: profiling.android.system.is_emulator=TRUE
+            signal: ANDROID_EMULATOR
+            category: EMULATOR
+            comment: Emulator detected direct in SDK profiling; 5+ individual forensics
+              are true
+            score: -500
+          - type: condition
+            condition: has(profiling.device.signals, 'ANDROID_SDK_EMULATOR') AND profiling.android.system.is_emulator=FALSE
+            signal: ANDROID_EMULATOR_POSSIBLE
+            category: EMULATOR
+            comment: Signs of possible emulator (signals have fired in Darwinium emulator
+              model)
+            score: -100
+          - type: condition
+            condition: profiling.android.system.is_emulator=FALSE AND (profiling.android.build.tags
+              IN ('test-keys','dev-keys','release-keys') OR regexMatch(profiling.android.build.fingerprint,
+              '.*generic.*|^google/sdk_gphone64_.*|^unknown.*') OR regexMatch(profiling.android.build.model,
+              '.*droid4x.*|Emulator|.*Android SDK built for x86') OR profiling.android.build.manufacturer
+              IN ('genymotion', 'unknown') OR regexMatch(profiling.android.build.hardware,
+              '.*intel.*|.*vbox.*|.*goldfish.*|.*ranchu.*|.*andy.*'))
+            signal: ANDROID_EMULATOR_BUILD
+            category: EMULATOR
+            comment: Checking the android build info directly for common emulator
+              strings
+            score: -250
+          - type: condition
+            condition: profiling.android.build.user IN ('system1', 'nobody', 'nothing',
+              'buildfarm')
+            signal: ANDROID_POSSIBLE_CUSTOM_ROM
+            category: PROFILING_ANOMALY
+            comment: Android OS build user is a property set upon compilation. Should
+              be common when the same genuine models or branded devices. Non-standard
+              implies a custom ROM likely was built
+            score: -400
+          - type: condition
+            condition: profiling.android.build.version_security_patch != NULL AND
+              (timestamp - (profiling.android.build.version_security_patch as datetime))
+              > 4 years
+            signal: ANDROID_OUTDATED_SECURITY_PATCH
+            category: PROFILING_ANOMALY
+            comment: Outdated security patch
+            score: -100
+          - type: condition
+            condition: profiling.android.build.version_code_name != 'REL' AND profiling.android.build.version_code_name
+              != ''
+            signal: ANDROID_NON_RELEASE_BUILD
+            category: PROFILING_ANOMALY
+            comment: A non-release build version code name, likely an Android beta
+              version. A developer may have this
+            score: -100
+          - type: condition
+            condition: regexMatch(profiling.android.settings.default_input_method,'(nemu|bignox|bluestacks|mumu|memuime|genymotion|totalcontrol)')
+            signal: ANDROID_NON_STANDARD_INPUT_METHOD
+            category: PROFILING_ANOMALY
+            comment: Input method is not standard, probable emulator
+            score: -100
+          - type: condition
+            condition: has(profiling.device.signals, 'APP_CLONING_DETECTED')
+            signal: ANDROID_APP_CLONING
+            category: APP_CLONING
+            comment: Temporary folder path indicates app cloner
+            score: -1000
+          - type: condition
+            condition: regexMatch(profiling.android.system.java_io_tmpdir, 'dualspace')
+            signal: ANDROID_APP_CLONING_DUALSPACE
+            category: APP_CLONING
+            comment: Temporary folder path indicates use of DualSpace, app cloner
+            score: -1000
+          - type: condition
+            condition: regexMatch(profiling.android.system.java_io_tmpdir, 'parallel')
+            signal: ANDROID_APP_CLONING_PARALLEL
+            category: APP_CLONING
+            comment: Temporary folder path indicates use of Parallel space, app cloner
+            score: -1000
+          - type: condition
+            condition: regexMatch(profiling.android.system.java_io_tmpdir, 'excelliance')
+            signal: ANDROID_APP_CLONING_EXCELLIANCE
+            category: APP_CLONING
+            comment: Temporary folder path indicates use of Excelliance , app cloner
+            score: -1000
+          - type: condition
+            condition: regexMatch(profiling.android.system.java_io_tmpdir, '/user/\d+')
+              AND !regexMatch(profiling.android.system.java_io_tmpdir, '/user/(?:0|150|999)')
+            signal: ANDROID_NONDEFAULT_USER_PROFILE
+            category: SETTINGS_ANOMALY
+            comment: Temporary folder path indicates user is non-default. Using Android's
+              multiple users feature via settings, or app cloning
+            score: -250
+          - type: condition
+            condition: (timestamp as number - profiling.android.app_first_install_time
+              AS number) < 1000 * 60 * 15
+            signal: ANDROID_APP_FRESH_INSTALL
+            category: APP_NEW_INSTALL
+            comment: App instance first installed less than 15 minutes ago
+            score: 0
+          - type: condition
+            condition: (timestamp as number - profiling.android.app_first_install_time
+              AS number) < 1000 * 60 * 60 * 24
+            signal: ANDROID_APP_INSTALLED_TODAY
+            category: APP_NEW_INSTALL
+            comment: App instance first installed today
+            score: 0
+          - type: condition
+            condition: has(profiling.android.signals, 'APP_IS_SIDE_LOADED')
+            signal: ANDROID_APP_IS_SIDE_LOADED
+            category: APP_ANOMALY
+            comment: App is side-loaded, not intalled from official app store. Its
+              risky as opens up tampering opportunities or running outdated versions
+            score: -500
+          - type: condition
+            condition: has(profiling.android.signals, 'FILE_GUID_TIMESTAMP_ABNORMAL')
+            signal: ANDROID_FILE_GUID_TIMESTAMP_ABNORMAL
+            category: APP_ANOMALY
+            comment: File GUID timestamp is abnormal, indicating potential tampering
+            score: -200
+          - type: condition
+            condition: profiling.android.settings.development_settings_enabled = TRUE
+            signal: ANDROID_DEVELOPMENT_SETTINGS_ENABLED
+            category: SETTINGS_ANOMALY
+            comment: Developer settings enabled, common for developers, but permits
+              toggles and functions useful for fraudsters
+            score: -100
+          - type: condition
+            condition: profiling.android.settings.adb_enabled=TRUE
+            signal: ANDROID_DEBUG_BRIDE_ENABLED
+            category: SETTINGS_ANOMALY
+            comment: Android debug bridge, common for developers. Indicates phone
+              possibly controlled by CPU
+            score: -200
+          - type: condition
+            condition: profiling.android.settings.accessibility_enabled=TRUE
+            signal: ANDROID_ACCESSIBILITY_ENABLED
+            category: SETTINGS_ANOMALY
+            comment: Accessibility settings enabled, common for visually impaired
+              users, but also used for automation
+            score: 0
+          - type: condition
+            condition: profiling.android.touch_biometrics.touch_source = 'TOUCH_UNKNOWN'
+            signal: ANDROID_REMOTE_ACCESS_TOUCHES
+            category: REMOTE_ACCESS
+            comment: Touch was not registered on phone itself, signs of remote access
+              and control
+            score: -500
+          - type: condition
+            condition: profiling.android.settings.allow_mock_location=TRUE
+            signal: ANDROID_MOCK_LOCATION
+            category: SETTINGS_ANOMALY
+            comment: Indicates that mock location is allowed (not necessarily used)
+            score: -50
+          - type: condition
+            condition: profiling.android.system.mem_total > 8000000000
+            signal: ANDROID_HIGHER_RAM
+            category: SETTINGS_GENUINE
+            comment: Larger memory size, indicates more expensive device, less likely
+              a burner phone
+            score: 0
+          - type: condition
+            condition: (profiling.android.system.fs_available_bytes/profiling.android.system.fs_total_bytes)
+              > 0.79
+            signal: ANDROID_HIGHER_STORAGE
+            category: PROFILING_ANOMALY
+            comment: Ratio of free space vs available space higher, may indicate fresh
+              device or factory reset more common for risk
+            score: -20
+          - type: condition
+            condition: (profiling.android.system.fs_available_bytes/profiling.android.system.fs_total_bytes)
+              < 0.46
+            signal: ANDROID_LOWER_STORAGE
+            category: SETTINGS_GENUINE
+            comment: Ratio of free space vs available space lower, lends more credibility
+              of device genuine
+            score: 20
+          - type: condition
+            condition: profiling.android.wifi.security_type= 'dst_open'
+            signal: ANDROID_OPEN_WIFI
+            category: CONNECTION_RISK
+            comment: Open WiFi network, connection type with slightly higher risk
+            score: -5
+          - type: condition
+            condition: profiling.android.wifi.security_type= 'dst_owe'
+            signal: ANDROID_ENHANCED_OPEN_WIFI
+            category: CONNECTION_RISK
+            comment: Opportunistic wireless encryption, connection type with higher
+              risk
+            score: -10
+          - type: condition
+            condition: regexMatch(profiling.android.wifi.ssid, 'Robinsons|Mall')
+            signal: ANDROID_MALL_WIFI
+            category: CONNECTION_LOWER_RISK
+            comment: Mall WiFi network, connection details will be shared amongst
+              many users
+            score: 300
+          - type: condition
+            condition: ((timestamp as number - profiling.android.system.screenshot_filekey_creation
+              as number < 1000 * 60 * 60) OR (timestamp as number - profiling.android.system.camera_filekey_creation
+              AS number < 1000 * 60 * 60))
+            signal: ANDROID_RECENT_FILEKEYS
+            category: PROFILING_ANOMALY
+            comment: Screenshot or camera filekeys were created within the last hour
+              indicating possible new device or emulator
+            score: -50
+          - type: condition
+            condition: profiling.android.build.brand = 'samsung'
+            signal: ANDROID_SAMSUNG
+            category: PROFILE_MORE_GENUINE
+            comment: More expensive handsets in practice have been seen with less
+              fraud
+            score: 50
+          - type: condition
+            condition: profiling.android.sim_info['SLOT_0'].is_offhook=TRUE OR profiling.android.sim_info['SLOT_1'].is_offhook=TRUE
+            signal: ANDROID_PHONE_CALL
+            category: LIVE_CALL_DETECTION
+            comment: SIM active
+            score: -200
+          - type: condition
+            condition: profiling.android.audio_device.call_active=TRUE
+            signal: ANDROID_ACTIVE_CALL
+            category: LIVE_CALL_DETECTION
+            comment: Audio active (eg. may be for slack huddle, Teams meeting etc.)
+            score: -200
+          - type: condition
+            condition: profiling.android.audio_device.is_playing=TRUE
+            signal: ANDROID_AUDIO_PLAYING
+            category: AUDIO_PLAYING
+            comment: Audio is playing (possibly on a call)
+            score: -50
+          - type: condition
+            condition: has(profiling.android.signals, 'LOCATION_PERMISSION_DISABLED')
+            signal: ANDROID_LOCATION_PERMISSION_DENIED
+            category: PERMISSION_DENIED
+            comment: User did not share location. Slightly higher risk but pretty
+              common
+            score: -50
+      - type: group
+        condition: profiling.source = 'ios_sdk'
+        name: iOS Device
+        comment: iOS Profiling
+        children:
+          - type: condition
+            condition: profiling.ios.system.is_jailbroken = TRUE
+            signal: IOS_JAILBROKEN
+            category: IOS_JAILBREAK_DETECTION
+            comment: Darwinium has enough evidence to declare device jailbroken
+            score: -1000
+          - type: condition
+            condition: profiling.ios.touch_biometrics.touch_source = 'TOUCH_UNKNOWN'
+            signal: IOS_REMOTE_ACCESS_TOUCHES
+            category: REMOTE_ACCESS
+            comment: Touch was not registered on phone itself, signs of remote access
+              and control
+            score: -500
+          - type: condition
+            condition: profiling.ios.system.device.battery_state = 'Charging'
+            signal: IOS_CHARGING
+            category: PLUGGED_IN
+            comment: Phone is plugged in and charging. Often normal but slight increase
+              risk
+            score: -40
+          - type: condition
+            condition: profiling.ios.system.device.battery_state = 'Full'
+            signal: IOS_FULLY_CHARGED
+            category: PLUGGED_IN
+            comment: Phone is plugged in and fully charge. Can be normal but increases
+              suspicion of device farm if combined with stationary device
+            score: -150
+          - type: condition
+            condition: profiling.ios.system.screen.is_captured=true
+            signal: IOS_SCREEN_SHARE
+            category: PROFILING_ANOMALY
+            comment: iOS screen is captured
+            score: -200
+          - type: condition
+            condition: profiling.ios.debugging=true
+            signal: IOS_DEBUGGING
+            category: SETTINGS_ANOMALY
+            comment: User has debugging enabled
+            score: -50
+          - type: condition
+            condition: profiling.ios.system.is_emulator=TRUE
+            signal: IOS_EMULATOR
+            category: EMULATOR
+            comment: User is using an emulator
+            score: -250
+          - type: condition
+            condition: outcome['CHAMPION'].models.score['PROFILING.emulator_detection_model']
+              < 0 AND profiling.ios.system.is_emulator=FALSE
+            signal: IOS_EMULATOR_POSSIBLE
+            category: EMULATOR
+            comment: Signs of possible emulator (signals have fired in emulator model)
+            score: -100
+          - type: condition
+            condition: has(profiling.ios.signals, 'FILE_GUID_TIMESTAMP_ABNORMAL')
+            signal: IOS_FILE_GUID_TIMESTAMP_ABNORMAL
+            category: APP_ANOMALY
+            comment: File GUID timestamp is abnormal, indicating potential tampering
+            score: -200
+          - type: condition
+            condition: has(profiling.ios.signals, 'LOCATION_SERVICE_DISABLED')
+            signal: IOS_LOCATION_SERVICES_DISABLED
+            category: LOCATION_SPOOFING
+            comment: Location services are disabled, common for privacy but also disables
+              GPS anti-spoofing
+            score: -200
+          - type: condition
+            condition: has(profiling.ios.signals, 'LOCATION_PERMISSION_DENIED')
+            signal: IOS_LOCATION_PERMISSION_DENIED
+            category: PERMISSION_DENIED
+            comment: Location permission is denied, may affect location-based features,
+              increases risk slightly, but genuine users will do this too
+            score: -50
+          - type: condition
+            condition: profiling.ios.audio_device.is_playing=TRUE
+            signal: IOS_AUDIO_PLAYING
+            category: AUDIO_PLAYING
+            comment: Audio is playing. Possibly on a call, may be risky if first sign
+              seen
+            score: -50
+  - type: group
+    condition: 'true'
+    name: Geolocation
+    children:
+      - type: group
+        condition: 'true'
+        name: IP Geo
+        comment: IP country checks
+        children:
+          - type: condition
+            condition: profiling.tcp_connection[PRIMARY].ipinfo.country IN ('US',
+              'GB', 'AU')
+            signal: IP_COUNTRY_OK
+            category: EXPECTED_COUNTRY
+            comment: IP location is in expected hardcoded (changeable) list
+            score: 50
+          - type: condition
+            condition: profiling.tcp_connection[HTTPS_PROFILING].ipinfo.country IN
+              ('US', 'GB', 'AU')
+            signal: IP_HTTPS_COUNTRY_OK
+            category: EXPECTED_COUNTRY
+            comment: IP location is in expected hardcoded (changeable) list
+            score: 50
+          - type: condition
+            condition: profiling.tcp_connection[SDK_WIFI].ipinfo.country IN ('US',
+              'GB', 'AU')
+            signal: IP_SDK_COUNTRY_OK
+            category: EXPECTED_COUNTRY
+            comment: IP location is in expected hardcoded (changeable) list
+            score: 50
+          - type: condition
+            condition: (profiling.tcp_connection[PRIMARY].ipinfo.country IN ('AF',
+              'BY', 'CF', 'CI', 'CD', 'CU', 'ER', 'ET', 'HT', 'IR', 'IQ', 'LB', 'LR',
+              'LY', 'MM', 'NI', 'KP', 'RU', 'SO', 'SS', 'LK', 'SD', 'SY', 'VE', 'YE',
+              'ZW')) OR (profiling.tcp_connection[HTTPS_PROFILING].ipinfo.country
+              IN ('AF', 'BY', 'CF', 'CI', 'CD', 'CU', 'ER', 'ET', 'HT', 'IR', 'IQ',
+              'LB', 'LR', 'LY', 'MM', 'NI', 'KP', 'RU', 'SO', 'SS', 'LK', 'SD', 'SY',
+              'VE', 'YE', 'ZW')) OR (profiling.tcp_connection[SDK_WIFI].ipinfo.country
+              IN ('AF', 'BY', 'CF', 'CI', 'CD', 'CU', 'ER', 'ET', 'HT', 'IR', 'IQ',
+              'LB', 'LR', 'LY', 'MM', 'NI', 'KP', 'RU', 'SO', 'SS', 'LK', 'SD', 'SY',
+              'VE', 'YE', 'ZW'))
+            signal: IP_COUNTRY_RISKIER
+            category: RISKIER_COUNTRY
+            comment: IP location is in risky hardcoded (changeable) list
+            score: -250
+      - type: group
+        condition: profiling.source = 'android_sdk'
+        name: Android Geo
+        children:
+          - type: condition
+            condition: profiling.android.location.country IN ('US', 'GB', 'AU')
+            signal: ANDROID_COUNTRY_OK
+            category: EXPECTED_COUNTRY
+            comment: Android device location in expected country
+            score: 150
+          - type: condition
+            condition: profiling.android.location.country IN ('AF', 'BY', 'CF', 'CI',
+              'CD', 'CU', 'ER', 'ET', 'HT', 'IR', 'IQ', 'LB', 'LR', 'LY', 'MM', 'NI',
+              'KP', 'RU', 'SO', 'SS', 'LK', 'SD', 'SY', 'VE', 'YE', 'ZW')
+            signal: ANDROID_COUNTRY_RISKIER
+            category: RISKIER_COUNTRY
+            comment: Android device location risky list
+            score: -400
+          - type: condition
+            condition: profiling.android.language IN ('ru', 'ru-RU', 'ro', 'ro-RO',
+              'bg', 'bg-BG')
+            signal: ANDROID_LANGUAGE_RISKIER
+            category: RISKIER_COUNTRY
+            comment: Language from device is in risky hardcoded (changeable) list
+            score: -200
+      - type: group
+        condition: profiling.source = 'ios_sdk'
+        name: iOS Geo
+        children:
+          - type: condition
+            condition: profiling.ios.system.location.country IN ('US', 'GB', 'AU')
+            signal: IOS_COUNTRY_OK
+            category: EXPECTED_COUNTRY
+            comment: iOS device location in expected country
+            score: 150
+          - type: condition
+            condition: profiling.ios.system.location.country IN ('AF', 'BY', 'CF',
+              'CI', 'CD', 'CU', 'ER', 'ET', 'HT', 'IR', 'IQ', 'LB', 'LR', 'LY', 'MM',
+              'NI', 'KP', 'RU', 'SO', 'SS', 'LK', 'SD', 'SY', 'VE', 'YE', 'ZW')
+            signal: IOS_COUNTRY_RISKIER
+            category: RISKIER_COUNTRY
+            comment: iOS device location risky list
+            score: -400
+          - type: condition
+            condition: profiling.ios.system.locale.language IN ('ru', 'ru-RU', 'ro',
+              'ro-RO', 'bg', 'bg-BG')
+            signal: IOS_LANGUAGE_RISKIER
+            category: RISKIER_COUNTRY
+            comment: iOS language location risky list
+            score: -250
+      - type: group
+        condition: 'true'
+        name: Radius checks
+        comment: Distances between profiling and fixed location coordinate
+        children:
+          - type: condition
+            condition: distance(profiling.tcp_connection['PRIMARY'].ipinfo.coordinate,
+              [55.7569, 37.6151], 'kilometers') < 400
+            signal: LOCATION_IP_NEAR_MOSCOW
+            category: RISKY_RADIUS
+            comment: 'IP location coordinate near risky location: MOSCOW'
+            score: -1000
+          - type: condition
+            condition: distance(profiling.tcp_connection[HTTPS_PROFILING].ipinfo.coordinate,
+              [55.7569, 37.6151], 'kilometers') < 400
+            signal: LOCATION_IPHTTPS_NEAR_MOSCOW
+            category: RISKY_RADIUS
+            comment: 'IPHTTPS location coordinate near risky location: MOSCOW'
+            score: -1000
+          - type: condition
+            condition: distance(profiling.android.location.coordinate, [55.7569, 37.6151],
+              'kilometers') < 400
+            signal: LOCATION_ANDROID_NEAR_MOSCOW
+            category: RISKY_RADIUS
+            comment: 'ANDROID location coordinate near risky location: MOSCOW'
+            score: -1000
+          - type: condition
+            condition: distance(profiling.ios.system.location.coordinate, [55.7569,
+              37.6151], 'kilometers') < 400
+            signal: LOCATION_IOS_NEAR_MOSCOW
+            category: RISKY_RADIUS
+            comment: 'IOS location coordinate near risky location: MOSCOW'
+            score: -1000
+          - type: condition
+            condition: distance(profiling.tcp_connection['PRIMARY'].ipinfo.coordinate,
+              [39.0738, 125.8198], 'kilometers') < 100
+            signal: LOCATION_IP_NEAR_PYONGYANG
+            category: RISKY_RADIUS
+            comment: 'IP location coordinate near risky location: PYONGYANG'
+            score: -1000
+          - type: condition
+            condition: distance(profiling.tcp_connection[HTTPS_PROFILING].ipinfo.coordinate,
+              [39.0738, 125.8198], 'kilometers') < 100
+            signal: LOCATION_IPHTTPS_NEAR_PYONGYANG
+            category: RISKY_RADIUS
+            comment: 'IPHTTPS location coordinate near risky location: PYONGYANG'
+            score: -1000
+          - type: condition
+            condition: distance(profiling.android.location.coordinate, [39.0738, 125.8198],
+              'kilometers') < 100
+            signal: LOCATION_ANDROID_NEAR_PYONGYANG
+            category: RISKY_RADIUS
+            comment: 'ANDROID location coordinate near risky location: PYONGYANG'
+            score: -1000
+          - type: condition
+            condition: distance(profiling.ios.system.location.coordinate, [39.0738,
+              125.8198], 'kilometers') < 100
+            signal: LOCATION_IOS_NEAR_PYONGYANG
+            category: RISKY_RADIUS
+            comment: 'IOS location coordinate near risky location: PYONGYANG'
+            score: -1000
+  - type: group
+    condition: 'true'
+    name: Connection
+    children:
+      - type: condition
+        condition: profiling.proxy_probability > 0.7
+        signal: PROXY_DETECTED
+        category: PROXY
+        comment: Proxy detected
+        score: -100
+      - type: condition
+        condition: profiling.proxy_probability > 0.5 AND profiling.proxy_probability
+          <= 0.7
+        signal: PROXY_POSSIBLE
+        category: PROXY
+        comment: Signs of Proxy
+        score: -50
+      - type: condition
+        condition: profiling.proxy_type = 'ANONYMOUS_PROXY'
+        signal: ANONYMOUS_PROXY
+        category: PROXY
+        comment: Proxy detected
+        score: -300
+      - type: condition
+        condition: profiling.proxy_type = 'RESIDENTIAL_PROXY'
+        signal: RESIDENTIAL_PROXY
+        category: PROXY
+        comment: Proxy detected
+        score: -300
+      - type: condition
+        condition: profiling.vpn_probability > 0.7
+        signal: VPN_DETECTED
+        category: VPN
+        comment: VPN detected
+        score: -100
+      - type: condition
+        condition: profiling.vpn_probability <= 0.7 AND profiling.vpn_probability
+          > 0.5
+        signal: VPN_POSSIBLE
+        category: VPN
+        comment: Signs of VPN
+        score: -50
+  - type: group
+    condition: 'true'
+    name: Behaviour
+    children:
+      - type: condition
+        condition: profiling.biometrics.biometric_activity_delay>0 AND profiling.biometrics.biometric_activity_duration
+          + profiling.biometrics.biometric_activity_delay < 1000000
+        signal: DURATION_1SECOND
+        category: FAST_BEHAVIOUR
+        comment: Too fast
+        score: -350
+      - type: condition
+        condition: (profiling.biometrics.biometric_activity_duration + profiling.biometrics.biometric_activity_delay
+          < 3000000) AND (profiling.biometrics.biometric_activity_duration + profiling.biometrics.biometric_activity_delay
+          >1000000)
+        signal: DURATION_3SECOND
+        category: FAST_BEHAVIOUR
+        comment: Too fast
+        score: -150
+      - type: group
+        condition: profiling.source = 'android_sdk'
+        name: Android Behaviour
+        children:
+          - type: condition
+            condition: ((profiling.android.sensor['ACCELEROMETER_X'].std_dev + profiling.android.sensor['ACCELEROMETER_Y'].std_dev
+              + profiling.android.sensor['ACCELEROMETER_Z'].std_dev) > 0) AND ((profiling.android.sensor['ACCELEROMETER_X'].std_dev
+              + profiling.android.sensor['ACCELEROMETER_Y'].std_dev + profiling.android.sensor['ACCELEROMETER_Z'].std_dev)
+              < 0.02)
+            signal: ANDROID_DEVICE_NO_MOVEMENT
+            category: DEVICE_NO_MOVEMENT
+            comment: Device sensors pick up little to no natural device movement
+            score: -250
+          - type: condition
+            condition: ((profiling.android.sensor['ACCELEROMETER_X'].std_dev + profiling.android.sensor['ACCELEROMETER_Y'].std_dev
+              + profiling.android.sensor['ACCELEROMETER_Z'].std_dev) >= 0.02) AND
+              ((profiling.android.sensor['ACCELEROMETER_X'].std_dev + profiling.android.sensor['ACCELEROMETER_Y'].std_dev
+              + profiling.android.sensor['ACCELEROMETER_Z'].std_dev) < 0.08)
+            signal: ANDROID_DEVICE_LITTLE_MOVEMENT
+            category: DEVICE_NO_MOVEMENT
+            comment: Device sensors pick up little to no natural device movement
+            score: -50
+          - type: condition
+            condition: profiling.android.sensor['GRAVITY_Y'].min > 9.75
+            signal: ANDROID_DEVICE_UPRIGHT
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device unusually upright, sometimes in device holders
+            score: -200
+          - type: condition
+            condition: profiling.android.sensor['GRAVITY_Y'].min > 9.5 AND profiling.android.sensor['GRAVITY_Y'].min
+              < 9.75
+            signal: ANDROID_DEVICE_QUITE_UPRIGHT
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device unusually upright, sometimes in device holders
+            score: -200
+          - type: condition
+            condition: profiling.android.sensor['GRAVITY_Z'].min > 9.75
+            signal: ANDROID_DEVICE_FLAT
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device unusually flat, sometimes on call or table
+            score: -100
+          - type: condition
+            condition: profiling.android.sensor['GRAVITY_Z'].min > 9.5 AND profiling.android.sensor['GRAVITY_Z'].min
+              <= 9.75
+            signal: ANDROID_DEVICE_QUITE_FLAT
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device unusually flat, sometimes on call or table
+            score: -25
+          - type: condition
+            condition: profiling.android.sensor['GRAVITY_Z'].max <= -7
+            signal: ANDROID_DEVICE_FACE_DOWN
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device face down, predominantly not in use
+            score: -100
+          - type: condition
+            condition: profiling.android.sensor['GRAVITY_Z'].max < -5 AND profiling.android.sensor['ACCELEROMETER_Z'].max
+              > -7
+            signal: ANDROID_DEVICE_TILTED_DOWN
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device tilted downwards
+            score: -100
+          - type: condition
+            condition: profiling.android.sensor['GRAVITY_X'].avg < -8
+            signal: ANDROID_DEVICE_LANDSCAPE_RIGHT
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device mostly sideways, possible call
+            score: -100
+          - type: condition
+            condition: profiling.android.sensor['GRAVITY_X'].avg > 8
+            signal: ANDROID_DEVICE_LANDSCAPE_LEFT
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device mostlysideways, possible call
+            score: -100
+          - type: condition
+            condition: profiling.android.touch_biometrics.swipe['DISPLACEMENT'].max=profiling.android.touch_biometrics.swipe['DISTANCE'].max
+              AND profiling.android.touch_biometrics.swipe['DISTANCE'].max > 0
+            signal: ANDROID_STRAIGHT_SWIPE
+            category: TOUCH_AUTOMATION
+            comment: Sign of automated swiping and possible emulation
+            score: -200
+          - type: condition
+            condition: profiling.android.key_biometrics[LOGIN].focus_num > 0 AND profiling.android.key_biometrics[LOGIN].digits
+              = 0
+            signal: ANDROID_NO_TYPING_IN_LOGIN
+            category: TOUCH_AUTOMATION
+            comment: User selected, but did not type keyboard inputs into login field
+            score: -100
+      - type: group
+        condition: profiling.source = 'ios_sdk'
+        name: iOS Behaviour
+        children:
+          - type: condition
+            condition: ((profiling.ios.sensor['ACCELEROMETER_X'].std_dev + profiling.ios.sensor['ACCELEROMETER_Y'].std_dev
+              + profiling.ios.sensor['ACCELEROMETER_Z'].std_dev) > 0) AND ((profiling.ios.sensor['ACCELEROMETER_X'].std_dev
+              + profiling.ios.sensor['ACCELEROMETER_Y'].std_dev + profiling.ios.sensor['ACCELEROMETER_Z'].std_dev)
+              < 0.004)
+            signal: IOS_DEVICE_NO_MOVEMENT
+            category: DEVICE_NO_MOVEMENT
+            comment: Device sensors pick up little to no natural device movement
+            score: -250
+          - type: condition
+            condition: ((profiling.ios.sensor['ACCELEROMETER_X'].std_dev + profiling.ios.sensor['ACCELEROMETER_Y'].std_dev
+              + profiling.ios.sensor['ACCELEROMETER_Z'].std_dev) >= 0.004) AND ((profiling.ios.sensor['ACCELEROMETER_X'].std_dev
+              + profiling.ios.sensor['ACCELEROMETER_Y'].std_dev + profiling.ios.sensor['ACCELEROMETER_Z'].std_dev)
+              < 0.01)
+            signal: IOS_DEVICE_LITTLE_MOVEMENT
+            category: DEVICE_NO_MOVEMENT
+            comment: Device sensors pick up little to no natural device movement
+            score: -50
+          - type: condition
+            condition: profiling.ios.sensor['ACCELEROMETER_Z'].max <= -0.99
+            signal: IOS_DEVICE_UPRIGHT
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device unusually upright, sometimes in device holders
+            score: -200
+          - type: condition
+            condition: profiling.ios.sensor['ACCELEROMETER_Z'].max <= -0.96
+            signal: IOS_DEVICE_QUITE_UPRIGHT
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device unusually upright, sometimes in device holders
+            score: -50
+          - type: condition
+            condition: profiling.ios.sensor['ACCELEROMETER_Y'].max <= -0.95
+            signal: IOS_DEVICE_FLAT
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device unusually flat, sometimes on call or table
+            score: -100
+          - type: condition
+            condition: profiling.ios.sensor['ACCELEROMETER_Y'].max <= -0.9 AND profiling.ios.sensor['ACCELEROMETER_Y'].max
+              > -0.95
+            signal: IOS_DEVICE_QUITE_FLAT
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device unusually flat, sometimes on call or table
+            score: -50
+          - type: condition
+            condition: profiling.ios.sensor['ACCELEROMETER_Z'].min >= 0.6
+            signal: IOS_DEVICE_FACE_DOWN
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device face down, predominantly not in use
+            score: -100
+          - type: condition
+            condition: profiling.ios.sensor['ACCELEROMETER_Z'].min > 0.3 AND profiling.ios.sensor['ACCELEROMETER_Z'].min
+              < 0.6
+            signal: IOS_DEVICE_TILTED_DOWN
+            category: DEVICE_ORIENTATION_ANOMALY
+            comment: Device tilted down, unusual
+            score: -100
+          - type: condition
+            condition: profiling.ios.touch_biometrics.swipe['DISPLACEMENT'].max=profiling.ios.touch_biometrics.swipe['DISTANCE'].max
+              AND profiling.ios.touch_biometrics.swipe['DISTANCE'].max > 0
+            signal: IOS_STRAIGHT_SWIPE
+            category: TOUCH_AUTOMATION
+            comment: Sign of automated swiping
+            score: -200
+          - type: condition
+            condition: profiling.ios.key_biometrics[LOGIN].focus_num > 0 AND profiling.ios.key_biometrics[LOGIN].digits
+              = 0
+            signal: IOS_NO_TYPING_IN_LOGIN
+            category: TOUCH_AUTOMATION
+            comment: User selected, but did not type keyboard inputs into login field
+            score: -100

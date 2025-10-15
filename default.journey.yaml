@@ -1,0 +1,22 @@
+api_version: darwinium.com/api/journey/v1
+journey_name: default
+steps:
+  - step_name: defaultstep
+    step_description: "Test API step to test event generation. Click Help construct API > "
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: api_request
+    decision_strategy:
+      name: decision
+      dependencies: []
+      execute_code: src/decision.strategy
+    models:
+      - name: general
+        dependencies:
+          - LOCAL.PROFILING
+          - LOCAL.JOURNEY
+        execute_code: src/general.rules
+snippets: []
+cookies: []
+journey_description: Test journey with minimal steps
