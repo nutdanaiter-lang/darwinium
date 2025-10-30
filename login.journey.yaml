@@ -1,0 +1,20 @@
+api_version: darwinium.com/api/journey/v1
+journey_name: login
+steps:
+  - step_name: passcode
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: account_login
+  - step_name: otp
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: account_login
+  - step_name: face
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: account_login
+snippets: []
+cookies: []
