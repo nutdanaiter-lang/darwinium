@@ -1,6 +1,7 @@
 journeys:
   - default.journey.yaml
   - login.journey.yaml
+  - avb.journey.yaml
 targets:
   - name: cflare
     type: cloudflare

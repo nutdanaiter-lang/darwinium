@@ -1,0 +1,26 @@
+api_version: darwinium.com/api/journey/v1
+journey_name: avb
+steps:
+  - step_name: login
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: account_login
+    models: []
+  - step_name: login_failed
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: account_login_failed
+  - step_name: login_sucess
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: account_login_success
+  - step_name: register
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: account_creation
+snippets: []
+cookies: []
