@@ -1,5 +1,5 @@
 version: 2
-checksum: ZqnnsfA48yzJtQfQCWFDsQ==
+checksum: q4B5NKoU/7OSFuT3kBYF7Q==
 decision_type: decisionOutcome
 rules:
   - type: condition
@@ -9,6 +9,13 @@ rules:
     remediations:
       - type: terminate
         disposition: reject
+  - type: condition
+    condition: modelScore('ato') <= -500
+    signal: ATO_RISK
+    category: Account Takeover Risk
+    remediations:
+      - type: terminate
+        disposition: challenge
   - type: condition
     condition: "true"
     signal: ALWAYS

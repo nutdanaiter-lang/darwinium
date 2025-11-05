@@ -17,6 +17,33 @@ steps:
           - LOCAL.PROFILING
           - LOCAL.JOURNEY
         execute_code: src/general.rules
+  - step_name: defaultlogin
+    step_description: "Test API step to test event generation. Click Help construct API > "
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: account_login_success
+    decision_strategy:
+      name: decision
+      dependencies: []
+      execute_code: src/decision.strategy
+    models:
+      - name: general
+        dependencies:
+          - LOCAL.PROFILING
+          - LOCAL.JOURNEY
+        execute_code: src/general.rules
+      - name: ato_ft
+        dependencies:
+          - LOCAL.PROFILING
+          - LOCAL.JOURNEY
+        generate_features_from: src/ato.feature.yaml
+      - name: ato
+        dependencies:
+          - LOCAL.PROFILING
+          - LOCAL.JOURNEY
+          - defaultlogin.ato_ft
+        execute_code: src/ato.rules
 snippets: []
 cookies: []
 journey_description: Test journey with minimal steps

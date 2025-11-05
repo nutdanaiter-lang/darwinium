@@ -1,0 +1,615 @@
+features:
+  - name: cnt_brw_os_lng_gpunm_for_csttkn_at_acnlgnscs_30day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      days: 30
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - profiling.javascript.browser
+          - profiling.javascript.os
+          - profiling.javascript.language
+          - profiling.javascript.gpu_name
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+  - name: cnt_csttkn_for_dvcid_24hr
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      hours: 24
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - identity[ACCOUNT].customer_token.customer_token
+        for_events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - profiling.device.identifier
+  - name: cnt_csttkn_for_dvcid_90day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      days: 90
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - identity[ACCOUNT].customer_token.customer_token
+        for_events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - profiling.device.identifier
+  - name: cnt_csttkn_for_dvcsgn_24hr
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      hours: 24
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - identity[ACCOUNT].customer_token.customer_token
+        for_events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - device_signature[VER_1].identifier
+  - name: cnt_csttkn_for_dvcsgn_90day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      days: 90
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - identity[ACCOUNT].customer_token.customer_token
+        for_events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - device_signature[VER_1].identifier
+  - name: cnt_csttkn_for_ipadrhtpprf_24hr
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      hours: 24
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - identity[ACCOUNT].customer_token.customer_token
+        for_events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - profiling.tcp_connection[HTTPS_PROFILING].ip_address
+  - name: cnt_csttkn_for_ipadrhtpprf_90day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      days: 90
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - identity[ACCOUNT].customer_token.customer_token
+        for_events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - profiling.tcp_connection[HTTPS_PROFILING].ip_address
+  - name: cnt_csttkn_for_ipadrsdkwf_24hr
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      hours: 24
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - identity[ACCOUNT].customer_token.customer_token
+        for_events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - profiling.tcp_connection[SDK_WIFI].ip_address
+  - name: cnt_csttkn_for_ipadrsdkwf_90day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      days: 90
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - identity[ACCOUNT].customer_token.customer_token
+        for_events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - profiling.tcp_connection[SDK_WIFI].ip_address
+  - name: cnt_csttkn_for_ntwprfhtpprf_24hr
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      hours: 24
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - identity[ACCOUNT].customer_token.customer_token
+        for_events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - profiling.tcp_connection[HTTPS_PROFILING].network_prefix
+  - name: cnt_csttkn_for_ntwprfhtpprf_90day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      days: 90
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - identity[ACCOUNT].customer_token.customer_token
+        for_events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - profiling.tcp_connection[HTTPS_PROFILING].network_prefix
+  - name: cnt_dvcid_for_csttkn_24hr
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      hours: 24
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - profiling.device.identifier
+        for_events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+  - name: cnt_dvcid_for_csttkn_90day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      days: 90
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - profiling.device.identifier
+        for_events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+  - name: cnt_dvcid_for_csttkn_at_acnlgnscs_30day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      days: 30
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - profiling.device.identifier
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+  - name: cnt_dvcsgn_for_csttkn_at_acnlgnscs_30day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      days: 30
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - device_signature[VER_1].identifier
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+  - name: cnt_ipadr_for_csttkn_at_acnlgnscs_30day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      days: 30
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - profiling.tcp_connection[PRIMARY].ip_address
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+  - name: cnt_ipadrhtpprf_for_csttkn_at_acnlgnscs_30day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      days: 30
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - profiling.tcp_connection[HTTPS_PROFILING].ip_address
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+  - name: cnt_jrnid_for_csttkn_brw_os_lng_gpunm_at_acnlgnscs_x24hr
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting:
+      hours_in_the_past: 24
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - journey_id
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - profiling.javascript.browser
+            - profiling.javascript.os
+            - profiling.javascript.language
+            - profiling.javascript.gpu_name
+  - name: cnt_jrnid_for_csttkn_brw_os_lng_gpunm_at_acnlgnscs_x7day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting:
+      days_in_the_past: 7
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - journey_id
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - profiling.javascript.browser
+            - profiling.javascript.os
+            - profiling.javascript.language
+            - profiling.javascript.gpu_name
+  - name: cnt_jrnid_for_csttkn_dvcid_at_acnlgnscs_x24hr
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting:
+      hours_in_the_past: 24
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - journey_id
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - profiling.device.identifier
+  - name: cnt_jrnid_for_csttkn_dvcid_at_acnlgnscs_x7day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting:
+      days_in_the_past: 7
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - journey_id
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - profiling.device.identifier
+  - name: cnt_jrnid_for_csttkn_dvcsgn_at_acnlgnscs_x24hr
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting:
+      hours_in_the_past: 24
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - journey_id
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - device_signature[VER_1].identifier
+  - name: cnt_jrnid_for_csttkn_dvcsgn_at_acnlgnscs_x7day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting:
+      days_in_the_past: 7
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - journey_id
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - device_signature[VER_1].identifier
+  - name: cnt_jrnid_for_csttkn_ipadr_at_acnlgnscs_x24hr
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting:
+      hours_in_the_past: 24
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - journey_id
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - profiling.tcp_connection[PRIMARY].ip_address
+  - name: cnt_jrnid_for_csttkn_ipadr_at_acnlgnscs_x7day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting:
+      days_in_the_past: 7
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - journey_id
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - profiling.tcp_connection[PRIMARY].ip_address
+  - name: cnt_jrnid_for_csttkn_ipadrhtpprf_at_acnlgnscs_x24hr
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting:
+      hours_in_the_past: 24
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - journey_id
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - profiling.tcp_connection[HTTPS_PROFILING].ip_address
+  - name: cnt_jrnid_for_csttkn_ipadrhtpprf_at_acnlgnscs_x7day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting:
+      days_in_the_past: 7
+    calculate_quantile: false
+    find_the:
+      distinct_count_of:
+        attributes:
+          - journey_id
+        for_events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - profiling.tcp_connection[HTTPS_PROFILING].ip_address
+  - name: tmsncfrs_csttkn_at_acnlgnscs
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      time_since_first:
+        events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+  - name: tmsncfrs_csttkn_at_acnlgnscs_inc
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      time_since_first:
+        events:
+          event_type:
+            - account_login_success
+          include_current_event: true
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+  - name: tmsncfrs_csttkn_brw_os_lng_gpunm_at_acnlgnscs
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      time_since_first:
+        events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - profiling.javascript.browser
+            - profiling.javascript.os
+            - profiling.javascript.language
+            - profiling.javascript.gpu_name
+  - name: tmsncfrs_csttkn_dvcid_at_acnlgnscs
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      time_since_first:
+        events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - profiling.device.identifier
+  - name: tmsncfrs_csttkn_dvcsgn_at_acnlgnscs
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      time_since_first:
+        events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - device_signature[VER_1].identifier
+  - name: tmsncfrs_csttkn_ipadr_at_acnlgnscs
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      time_since_first:
+        events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - profiling.tcp_connection[PRIMARY].ip_address
+  - name: tmsncfrs_csttkn_ipadrhtpprf_at_acnlgnscs
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      time_since_first:
+        events:
+          event_type:
+            - account_login_success
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+            - profiling.tcp_connection[HTTPS_PROFILING].ip_address
+  - name: tmsncfrs_jrnid
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      time_since_first:
+        events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - journey_id
+  - name: tmsnclst_csttkn_at_acnpswrst_90day
+    default_value: -1
+    with_scope: same_node_instance
+    time_window:
+      days: 90
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      time_since_last:
+        events:
+          event_type:
+            - account_password_reset
+          include_current_event: false
+          with_the_same:
+            - identity[ACCOUNT].customer_token.customer_token
+  - name: vlcof_jrnid_bmtactdrt
+    default_value: -1
+    with_scope: same_node_instance
+    time_window: all
+    starting: immediately
+    calculate_quantile: false
+    find_the:
+      velocity_of:
+        for_events:
+          event_type: all
+          include_current_event: false
+          with_the_same:
+            - journey_id
+            - profiling.biometrics.biometric_activity_duration

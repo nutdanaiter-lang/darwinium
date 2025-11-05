@@ -1,0 +1,877 @@
+version: 2
+checksum: 4+1DEFAULTuuoYfxCbTkCA==
+decision_type: scoringModel
+rules:
+  - type: group
+    condition: 'true'
+    name: Label checks
+    children:
+      - type: condition
+        condition: checkLabelAnyOf('account_takeover', [profiling.device.identifier])
+        signal: LABEL_ACCOUNT_TAKEOVER_ON_DEVICE
+        category: LABEL_ACCOUNT_TAKEOVER
+        comment: A account_takeover label was previously added to this DEVICE
+        score: -1000
+      - type: condition
+        condition: checkLabelAnyOf('account_takeover', [profiling.tcp_connection[HTTPS_PROFILING].ip_address,profiling.tcp_connection[PRIMARY].ip_address])
+        signal: LABEL_ACCOUNT_TAKEOVER_ON_IP
+        category: LABEL_ACCOUNT_TAKEOVER
+        comment: A account_takeover label was previously added to this IP
+        score: -1000
+      - type: condition
+        condition: checkLabelAnyOf('allow_list', [profiling.device.identifier,device_signature[VER_1].identifier])
+        signal: LABEL_ALLOWLIST_ON_DEVICE
+        category: LABEL_ALLOWLIST
+        comment: A allow_list label was previously added to this DEVICE
+        score: 1000
+      - type: condition
+        condition: checkLabelAnyOf('allow_list', [profiling.tcp_connection[HTTPS_PROFILING].ip_address,profiling.tcp_connection[PRIMARY].ip_address])
+        signal: LABEL_ALLOWLIST_ON_IP
+        category: LABEL_ALLOWLIST
+        comment: A allow_list label was previously added to this IP
+        score: 1000
+  - type: group
+    condition: 'true'
+    name: Geolocation
+    children:
+      - type: group
+        condition: 1>0
+        name: IP Country Checks
+        comment: IP country checks
+        children:
+          - type: condition
+            condition: profiling.tcp_connection[PRIMARY].ipinfo.country IN ('US',
+              'GB', 'AU')
+            signal: IP_COUNTRY_OK
+            category: EXPECTED_COUNTRY
+            comment: IP location is in expected hardcoded (changeable) list
+            score: 50
+          - type: condition
+            condition: profiling.tcp_connection[HTTPS_PROFILING].ipinfo.country IN
+              ('US', 'GB', 'AU')
+            signal: IP_HTTPS_COUNTRY_OK
+            category: EXPECTED_COUNTRY
+            comment: IP location is in expected hardcoded (changeable) list
+            score: 50
+          - type: condition
+            condition: profiling.tcp_connection[SDK_WIFI].ipinfo.country IN ('US',
+              'GB', 'AU')
+            signal: IP_SDK_COUNTRY_OK
+            category: EXPECTED_COUNTRY
+            comment: IP location is in expected hardcoded (changeable) list
+            score: 50
+          - type: condition
+            condition: (profiling.tcp_connection[PRIMARY].ipinfo.country IN ('AF',
+              'BY', 'CF', 'CI', 'CD', 'CU', 'ER', 'ET', 'HT', 'IR', 'IQ', 'LB', 'LR',
+              'LY', 'MM', 'NI', 'KP', 'RU', 'SO', 'SS', 'LK', 'SD', 'SY', 'VE', 'YE',
+              'ZW')) OR (profiling.tcp_connection[HTTPS_PROFILING].ipinfo.country
+              IN ('AF', 'BY', 'CF', 'CI', 'CD', 'CU', 'ER', 'ET', 'HT', 'IR', 'IQ',
+              'LB', 'LR', 'LY', 'MM', 'NI', 'KP', 'RU', 'SO', 'SS', 'LK', 'SD', 'SY',
+              'VE', 'YE', 'ZW')) OR (profiling.tcp_connection[SDK_WIFI].ipinfo.country
+              IN ('AF', 'BY', 'CF', 'CI', 'CD', 'CU', 'ER', 'ET', 'HT', 'IR', 'IQ',
+              'LB', 'LR', 'LY', 'MM', 'NI', 'KP', 'RU', 'SO', 'SS', 'LK', 'SD', 'SY',
+              'VE', 'YE', 'ZW'))
+            signal: IP_COUNTRY_RISKIER
+            category: RISKIER_COUNTRY
+            comment: IP location is in risky hardcoded (changeable) list
+            score: -250
+      - type: group
+        condition: profiling.source = 'android_sdk'
+        name: Android Country Checks
+        children:
+          - type: condition
+            condition: profiling.android.location.country IN ('US', 'GB', 'AU')
+            signal: ANDROID_COUNTRY_OK
+            category: EXPECTED_COUNTRY
+            comment: Android device location in expected country
+            score: 150
+          - type: condition
+            condition: profiling.android.location.country IN ('AF', 'BY', 'CF', 'CI',
+              'CD', 'CU', 'ER', 'ET', 'HT', 'IR', 'IQ', 'LB', 'LR', 'LY', 'MM', 'NI',
+              'KP', 'RU', 'SO', 'SS', 'LK', 'SD', 'SY', 'VE', 'YE', 'ZW')
+            signal: ANDROID_COUNTRY_RISKIER
+            category: RISKIER_COUNTRY
+            comment: Android device location risky list
+            score: -400
+          - type: condition
+            condition: profiling.android.language IN ('ru', 'ru-RU', 'ro', 'ro-RO',
+              'bg', 'bg-BG')
+            signal: ANDROID_LANGUAGE_RISKIER
+            category: RISKIER_COUNTRY
+            comment: Language from device is in risky hardcoded (changeable) list
+            score: -200
+      - type: group
+        condition: profiling.source = 'ios_sdk'
+        name: iOS Country Checks
+        children:
+          - type: condition
+            condition: profiling.ios.system.location.country IN ('US', 'GB', 'AU')
+            signal: IOS_COUNTRY_OK
+            category: EXPECTED_COUNTRY
+            comment: iOS device location not expected country
+            score: 150
+          - type: condition
+            condition: profiling.ios.system.location.country IN ('AF', 'BY', 'CF',
+              'CI', 'CD', 'CU', 'ER', 'ET', 'HT', 'IR', 'IQ', 'LB', 'LR', 'LY', 'MM',
+              'NI', 'KP', 'RU', 'SO', 'SS', 'LK', 'SD', 'SY', 'VE', 'YE', 'ZW')
+            signal: IOS_COUNTRY_RISKIER
+            category: RISKIER_COUNTRY
+            comment: iOS device location risky list
+            score: -400
+          - type: condition
+            condition: profiling.ios.system.locale.language IN ('ru', 'ru-RU', 'ro',
+              'ro-RO', 'bg', 'bg-BG')
+            signal: IOS_LANGUAGE_RISKIER
+            category: RISKIER_COUNTRY
+            comment: iOS device location risky list
+            score: -250
+  - type: group
+    condition: 'true'
+    name: Suspect event types
+    children:
+      - type: condition
+        condition: outcome[CHAMPION].features.general['tmsnclst_csttkn_at_acnpswrst_90day']
+          < 3600000 * 24 and outcome[CHAMPION].features.general['tmsnclst_csttkn_at_acnpswrst_90day']
+          >= 3600000
+        signal: ACCOUNT_PASSWORD_RESET_ON_ACCOUNT_TODAY
+        category: RECENT_RISKY_EVENT
+        score: -50
+      - type: condition
+        condition: outcome[CHAMPION].features.general['tmsnclst_csttkn_at_acnpswrst_90day']
+          < 3600000 and outcome[CHAMPION].features.general['tmsnclst_csttkn_at_acnpswrst_90day']
+          > 0
+        signal: ACCOUNT_PASSWORD_RESET_ON_ACCOUNT_THIS_HOUR
+        category: RECENT_RISKY_EVENT
+        score: -100
+  - type: group
+    condition: 'true'
+    name: New or known
+    children:
+      - type: condition
+        condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_at_acnlgnscs']
+          <= 3600000 * 24 * 0 OR outcome[CHAMPION].features.general['tmsncfrs_csttkn_at_acnlgnscs_inc']
+          <= 1
+        signal: NEW_ACCOUNT
+        category: INFO
+        comment: Dictated by ignore last days and ignore last events
+      - type: group
+        condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_at_acnlgnscs']
+          > 3600000 * 24 * 0 AND outcome[CHAMPION].features.general['tmsncfrs_csttkn_at_acnlgnscs_inc']
+          > 1
+        name: Account qualifies
+        comment: Account qualifies for new or known checks by being older than ignore
+          days AND having more than ignore events
+        children:
+          - type: group
+            condition: identity[ACCOUNT].customer_token.customer_token != null and
+              profiling.device.identifier != null
+            name: 'Check: DEVICE'
+            comment: DEVICE
+            children:
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcid_at_acnlgnscs']
+                  <= 1000 AND outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_at_acnlgnscs_30day']
+                  >= 2
+                signal: NEW_DEVICE
+                category: NEW
+                comment: 'First time user used this: DEVICE. Ignores if only one'
+                score: -400
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcid_at_acnlgnscs']
+                  <= 3600000 * 24 AND outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcid_at_acnlgnscs']
+                  > 1000 AND outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_at_acnlgnscs_30day']
+                  >= 2
+                signal: NEW_DEVICE_TODAY
+                category: NEW
+                comment: 'User first used this: DEVICE less than 24h ago. Ignores
+                  if only one'
+                score: -224
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcid_at_acnlgnscs']
+                  >= 3600000 * 24 and outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcid_at_acnlgnscs']
+                  < 3600000 * 24 * 7
+                signal: KNOWN_DEVICE_1DAY
+                category: KNOWN
+                comment: 'User first used this: DEVICE over a day (24h) ago'
+                score: 112
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcid_at_acnlgnscs']
+                  >= 3600000 * 24 * 7 and outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcid_at_acnlgnscs']
+                  < 3600000 * 24 * 30
+                signal: KNOWN_DEVICE_1WEEK
+                category: KNOWN
+                comment: 'User first used this: DEVICE over a week (168h) ago'
+                score: 288
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcid_at_acnlgnscs']
+                  >= 3600000 * 24 * 30
+                signal: KNOWN_DEVICE_1MONTH
+                category: KNOWN
+                comment: 'User first used this: DEVICE over a month ago'
+                score: 496
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_jrnid_for_csttkn_dvcid_at_acnlgnscs_x7day']
+                  >= 5
+                signal: KNOWN_DEVICE_5X_JOURNEY
+                category: KNOWN
+                comment: 'User has used this: DEVICE on over 5 distinct journeys (journey_id),
+                  excluding any this week'
+                score: 384
+          - type: group
+            condition: identity[ACCOUNT].customer_token.customer_token != null and
+              device_signature[VER_1].identifier != null
+            name: 'Check: DEVICE_SIGNATURE'
+            comment: DEVICE_SIGNATURE
+            children:
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcsgn_at_acnlgnscs']
+                  <= 1000 AND outcome[CHAMPION].features.general['cnt_dvcsgn_for_csttkn_at_acnlgnscs_30day']
+                  >= 2
+                signal: NEW_DEVICE_SIGNATURE
+                category: NEW
+                comment: 'First time user used this: DEVICE_SIGNATURE. Ignores if
+                  only one'
+                score: -150
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcsgn_at_acnlgnscs']
+                  <= 3600000 * 24 AND outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcsgn_at_acnlgnscs']
+                  > 1000 AND outcome[CHAMPION].features.general['cnt_dvcsgn_for_csttkn_at_acnlgnscs_30day']
+                  >= 2
+                signal: NEW_DEVICE_SIGNATURE_TODAY
+                category: NEW
+                comment: 'User first used this: DEVICE_SIGNATURE less than 24h ago.
+                  Ignores if only one'
+                score: -84
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcsgn_at_acnlgnscs']
+                  >= 3600000 * 24 and outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcsgn_at_acnlgnscs']
+                  < 3600000 * 24 * 7
+                signal: KNOWN_DEVICE_SIGNATURE_1DAY
+                category: KNOWN
+                comment: 'User first used this: DEVICE_SIGNATURE over a day (24h)
+                  ago'
+                score: 42
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcsgn_at_acnlgnscs']
+                  >= 3600000 * 24 * 7 and outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcsgn_at_acnlgnscs']
+                  < 3600000 * 24 * 30
+                signal: KNOWN_DEVICE_SIGNATURE_1WEEK
+                category: KNOWN
+                comment: 'User first used this: DEVICE_SIGNATURE over a week (168h)
+                  ago'
+                score: 108
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_dvcsgn_at_acnlgnscs']
+                  >= 3600000 * 24 * 30
+                signal: KNOWN_DEVICE_SIGNATURE_1MONTH
+                category: KNOWN
+                comment: 'User first used this: DEVICE_SIGNATURE over a month ago'
+                score: 186
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_jrnid_for_csttkn_dvcsgn_at_acnlgnscs_x7day']
+                  >= 5
+                signal: KNOWN_DEVICE_SIGNATURE_5X_JOURNEY
+                category: KNOWN
+                comment: 'User has used this: DEVICE_SIGNATURE on over 5 distinct
+                  journeys (journey_id), excluding any this week'
+                score: 144
+          - type: group
+            condition: identity[ACCOUNT].customer_token.customer_token != null and
+              profiling.tcp_connection[PRIMARY].ip_address != null
+            name: 'Check: IP'
+            comment: IP
+            children:
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadr_at_acnlgnscs']
+                  <= 1000 AND outcome[CHAMPION].features.general['cnt_ipadr_for_csttkn_at_acnlgnscs_30day']
+                  >= 2
+                signal: NEW_IP
+                category: NEW
+                comment: 'First time user used this: IP. Ignores if only one'
+                score: -150
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadr_at_acnlgnscs']
+                  <= 3600000 * 24 AND outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadr_at_acnlgnscs']
+                  > 1000 AND outcome[CHAMPION].features.general['cnt_ipadr_for_csttkn_at_acnlgnscs_30day']
+                  >= 2
+                signal: NEW_IP_TODAY
+                category: NEW
+                comment: 'User first used this: IP less than 24h ago. Ignores if only
+                  one'
+                score: -84
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadr_at_acnlgnscs']
+                  >= 3600000 * 24 and outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadr_at_acnlgnscs']
+                  < 3600000 * 24 * 7
+                signal: KNOWN_IP_1DAY
+                category: KNOWN
+                comment: 'User first used this: IP over a day (24h) ago'
+                score: 42
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadr_at_acnlgnscs']
+                  >= 3600000 * 24 * 7 and outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadr_at_acnlgnscs']
+                  < 3600000 * 24 * 30
+                signal: KNOWN_IP_1WEEK
+                category: KNOWN
+                comment: 'User first used this: IP over a week (168h) ago'
+                score: 108
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadr_at_acnlgnscs']
+                  >= 3600000 * 24 * 30
+                signal: KNOWN_IP_1MONTH
+                category: KNOWN
+                comment: 'User first used this: IP over a month ago'
+                score: 186
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_jrnid_for_csttkn_ipadr_at_acnlgnscs_x7day']
+                  >= 5
+                signal: KNOWN_IP_5X_JOURNEY
+                category: KNOWN
+                comment: 'User has used this: IP on over 5 distinct journeys (journey_id),
+                  excluding any this week'
+                score: 144
+          - type: group
+            condition: identity[ACCOUNT].customer_token.customer_token != null and
+              profiling.tcp_connection[HTTPS_PROFILING].ip_address != null
+            name: 'Check: IP_HTTPS'
+            comment: IP_HTTPS
+            children:
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadrhtpprf_at_acnlgnscs']
+                  <= 1000 AND outcome[CHAMPION].features.general['cnt_ipadrhtpprf_for_csttkn_at_acnlgnscs_30day']
+                  >= 2
+                signal: NEW_IP_HTTPS
+                category: NEW
+                comment: 'First time user used this: IP_HTTPS. Ignores if only one'
+                score: -100
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadrhtpprf_at_acnlgnscs']
+                  <= 3600000 * 24 AND outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadrhtpprf_at_acnlgnscs']
+                  > 1000 AND outcome[CHAMPION].features.general['cnt_ipadrhtpprf_for_csttkn_at_acnlgnscs_30day']
+                  >= 2
+                signal: NEW_IP_HTTPS_TODAY
+                category: NEW
+                comment: 'User first used this: IP_HTTPS less than 24h ago. Ignores
+                  if only one'
+                score: -56
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadrhtpprf_at_acnlgnscs']
+                  >= 3600000 * 24 and outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadrhtpprf_at_acnlgnscs']
+                  < 3600000 * 24 * 7
+                signal: KNOWN_IP_HTTPS_1DAY
+                category: KNOWN
+                comment: 'User first used this: IP_HTTPS over a day (24h) ago'
+                score: 28
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadrhtpprf_at_acnlgnscs']
+                  >= 3600000 * 24 * 7 and outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadrhtpprf_at_acnlgnscs']
+                  < 3600000 * 24 * 30
+                signal: KNOWN_IP_HTTPS_1WEEK
+                category: KNOWN
+                comment: 'User first used this: IP_HTTPS over a week (168h) ago'
+                score: 72
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_ipadrhtpprf_at_acnlgnscs']
+                  >= 3600000 * 24 * 30
+                signal: KNOWN_IP_HTTPS_1MONTH
+                category: KNOWN
+                comment: 'User first used this: IP_HTTPS over a month ago'
+                score: 124
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_jrnid_for_csttkn_ipadrhtpprf_at_acnlgnscs_x7day']
+                  >= 5
+                signal: KNOWN_IP_HTTPS_5X_JOURNEY
+                category: KNOWN
+                comment: 'User has used this: IP_HTTPS on over 5 distinct journeys
+                  (journey_id), excluding any this week'
+                score: 96
+          - type: group
+            condition: identity[ACCOUNT].customer_token.customer_token != null and
+              profiling.javascript.browser != null and profiling.javascript.os !=
+              null and profiling.javascript.language != null and profiling.javascript.gpu_name
+              != null
+            name: 'Check: BROWSERJS'
+            comment: BROWSERJS
+            children:
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_brw_os_lng_gpunm_at_acnlgnscs']
+                  <= 1000 AND outcome[CHAMPION].features.general['cnt_brw_os_lng_gpunm_for_csttkn_at_acnlgnscs_30day']
+                  >= 2
+                signal: NEW_BROWSERJS
+                category: NEW
+                comment: 'First time user used this: BROWSERJS. Ignores if only one'
+                score: -50
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_brw_os_lng_gpunm_at_acnlgnscs']
+                  <= 3600000 * 24 AND outcome[CHAMPION].features.general['tmsncfrs_csttkn_brw_os_lng_gpunm_at_acnlgnscs']
+                  > 1000 AND outcome[CHAMPION].features.general['cnt_brw_os_lng_gpunm_for_csttkn_at_acnlgnscs_30day']
+                  >= 2
+                signal: NEW_BROWSERJS_TODAY
+                category: NEW
+                comment: 'User first used this: BROWSERJS less than 24h ago. Ignores
+                  if only one'
+                score: -28
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_brw_os_lng_gpunm_at_acnlgnscs']
+                  >= 3600000 * 24 and outcome[CHAMPION].features.general['tmsncfrs_csttkn_brw_os_lng_gpunm_at_acnlgnscs']
+                  < 3600000 * 24 * 7
+                signal: KNOWN_BROWSERJS_1DAY
+                category: KNOWN
+                comment: 'User first used this: BROWSERJS over a day (24h) ago'
+                score: 14
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_brw_os_lng_gpunm_at_acnlgnscs']
+                  >= 3600000 * 24 * 7 and outcome[CHAMPION].features.general['tmsncfrs_csttkn_brw_os_lng_gpunm_at_acnlgnscs']
+                  < 3600000 * 24 * 30
+                signal: KNOWN_BROWSERJS_1WEEK
+                category: KNOWN
+                comment: 'User first used this: BROWSERJS over a week (168h) ago'
+                score: 36
+              - type: condition
+                condition: outcome[CHAMPION].features.general['tmsncfrs_csttkn_brw_os_lng_gpunm_at_acnlgnscs']
+                  >= 3600000 * 24 * 30
+                signal: KNOWN_BROWSERJS_1MONTH
+                category: KNOWN
+                comment: 'User first used this: BROWSERJS over a month ago'
+                score: 62
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_jrnid_for_csttkn_brw_os_lng_gpunm_at_acnlgnscs_x7day']
+                  >= 5
+                signal: KNOWN_BROWSERJS_5X_JOURNEY
+                category: KNOWN
+                comment: 'User has used this: BROWSERJS on over 5 distinct journeys
+                  (journey_id), excluding any this week'
+                score: 48
+  - type: group
+    condition: 'true'
+    name: Count distinct
+    children:
+      - type: group
+        condition: identity[ACCOUNT].customer_token.customer_token != null and profiling.device.identifier
+          != null
+        name: 'Checking: SAME_ACCOUNT_DIFF_DEVICE'
+        comment: Same same account diff device
+        children:
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_24hr']
+              >= 30
+            signal: SAME_ACCOUNT_DIFF_DEVICE_NOISY
+            comment: Identifier is noisy, consider downweight
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_24hr']
+              = 2
+            signal: SAME_ACCOUNT_DIFF_DEVICE_2X_TODAY
+            category: SAME_ACCOUNT
+            score: -44
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_24hr']
+              >= 3 and outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_24hr']
+              < 5
+            signal: SAME_ACCOUNT_DIFF_DEVICE_3X_TODAY
+            category: SAME_ACCOUNT
+            score: -128
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_24hr']
+              >= 5 and outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_24hr']
+              < 10
+            signal: SAME_ACCOUNT_DIFF_DEVICE_5X_TODAY
+            category: SAME_ACCOUNT
+            score: -160
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_24hr']
+              >= 10
+            signal: SAME_ACCOUNT_DIFF_DEVICE_10X_TODAY
+            category: SAME_ACCOUNT
+            score: -184
+          - type: group
+            condition: outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_24hr']
+              < 2
+            name: 'Check 90 days: SAME_ACCOUNT_DIFF_DEVICE'
+            comment: If not today check 90 days
+            children:
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_90day']
+                  = 3
+                signal: SAME_ACCOUNT_DIFF_DEVICE_3X_3MONTH
+                category: SAME_ACCOUNT
+                score: -10
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_90day']
+                  >= 4 and outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_90day']
+                  < 10
+                signal: SAME_ACCOUNT_DIFF_DEVICE_5X_3MONTH
+                category: SAME_ACCOUNT
+                score: -10
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_dvcid_for_csttkn_90day']
+                  >= 10
+                signal: SAME_ACCOUNT_DIFF_DEVICE_10X_3MONTH
+                category: SAME_ACCOUNT
+                score: -20
+      - type: group
+        condition: profiling.device.identifier != null and identity[ACCOUNT].customer_token.customer_token
+          != null
+        name: 'Checking: SAME_DEVICE_DIFF_ACCOUNT'
+        comment: Same same device diff account
+        children:
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcid_24hr']
+              >= 30
+            signal: SAME_DEVICE_DIFF_ACCOUNT_NOISY
+            comment: Identifier is noisy, consider downweight
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcid_24hr']
+              = 2
+            signal: SAME_DEVICE_DIFF_ACCOUNT_2X_TODAY
+            category: SAME_DEVICE
+            score: -132
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcid_24hr']
+              >= 3 and outcome[CHAMPION].features.general['cnt_csttkn_for_dvcid_24hr']
+              < 5
+            signal: SAME_DEVICE_DIFF_ACCOUNT_3X_TODAY
+            category: SAME_DEVICE
+            score: -384
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcid_24hr']
+              >= 5 and outcome[CHAMPION].features.general['cnt_csttkn_for_dvcid_24hr']
+              < 10
+            signal: SAME_DEVICE_DIFF_ACCOUNT_5X_TODAY
+            category: SAME_DEVICE
+            score: -480
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcid_24hr']
+              >= 10
+            signal: SAME_DEVICE_DIFF_ACCOUNT_10X_TODAY
+            category: SAME_DEVICE
+            score: -552
+          - type: group
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcid_24hr']
+              < 2
+            name: 'Check 90 days: SAME_DEVICE_DIFF_ACCOUNT'
+            comment: If not today check 90 days
+            children:
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcid_90day']
+                  = 3
+                signal: SAME_DEVICE_DIFF_ACCOUNT_3X_3MONTH
+                category: SAME_DEVICE
+                score: -30
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcid_90day']
+                  >= 4 and outcome[CHAMPION].features.general['cnt_csttkn_for_dvcid_90day']
+                  < 10
+                signal: SAME_DEVICE_DIFF_ACCOUNT_5X_3MONTH
+                category: SAME_DEVICE
+                score: -30
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcid_90day']
+                  >= 10
+                signal: SAME_DEVICE_DIFF_ACCOUNT_10X_3MONTH
+                category: SAME_DEVICE
+                score: -60
+      - type: group
+        condition: device_signature[VER_1].identifier != null and identity[ACCOUNT].customer_token.customer_token
+          != null
+        name: 'Checking: SAME_DEVICE_SIGNATURE_DIFF_ACCOUNT'
+        comment: Same same device signature diff account
+        children:
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcsgn_24hr']
+              >= 40
+            signal: SAME_DEVICE_SIGNATURE_DIFF_ACCOUNT_NOISY
+            comment: Identifier is noisy, consider downweight
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcsgn_24hr']
+              = 2
+            signal: SAME_DEVICE_SIGNATURE_DIFF_ACCOUNT_2X_TODAY
+            category: SAME_DEVICE_SIGNATURE
+            score: -66
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcsgn_24hr']
+              >= 3 and outcome[CHAMPION].features.general['cnt_csttkn_for_dvcsgn_24hr']
+              < 5
+            signal: SAME_DEVICE_SIGNATURE_DIFF_ACCOUNT_3X_TODAY
+            category: SAME_DEVICE_SIGNATURE
+            score: -192
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcsgn_24hr']
+              >= 5 and outcome[CHAMPION].features.general['cnt_csttkn_for_dvcsgn_24hr']
+              < 10
+            signal: SAME_DEVICE_SIGNATURE_DIFF_ACCOUNT_5X_TODAY
+            category: SAME_DEVICE_SIGNATURE
+            score: -240
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcsgn_24hr']
+              >= 10
+            signal: SAME_DEVICE_SIGNATURE_DIFF_ACCOUNT_10X_TODAY
+            category: SAME_DEVICE_SIGNATURE
+            score: -276
+          - type: group
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcsgn_24hr']
+              < 2
+            name: 'Check 90 days: SAME_DEVICE_SIGNATURE_DIFF_ACCOUNT'
+            comment: If not today check 90 days
+            children:
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcsgn_90day']
+                  = 3
+                signal: SAME_DEVICE_SIGNATURE_DIFF_ACCOUNT_3X_3MONTH
+                category: SAME_DEVICE_SIGNATURE
+                score: -15
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcsgn_90day']
+                  >= 4 and outcome[CHAMPION].features.general['cnt_csttkn_for_dvcsgn_90day']
+                  < 10
+                signal: SAME_DEVICE_SIGNATURE_DIFF_ACCOUNT_5X_3MONTH
+                category: SAME_DEVICE_SIGNATURE
+                score: -15
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_dvcsgn_90day']
+                  >= 10
+                signal: SAME_DEVICE_SIGNATURE_DIFF_ACCOUNT_10X_3MONTH
+                category: SAME_DEVICE_SIGNATURE
+                score: -30
+      - type: group
+        condition: profiling.tcp_connection[HTTPS_PROFILING].ip_address != null and
+          identity[ACCOUNT].customer_token.customer_token != null
+        name: 'Checking: SAME_IP_DIFF_ACCOUNT'
+        comment: Same same ip diff account
+        children:
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrhtpprf_24hr']
+              >= 50
+            signal: SAME_IP_DIFF_ACCOUNT_NOISY
+            comment: Identifier is noisy, consider downweight
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrhtpprf_24hr']
+              = 2
+            signal: SAME_IP_DIFF_ACCOUNT_2X_TODAY
+            category: SAME_IP
+            score: -66
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrhtpprf_24hr']
+              >= 3 and outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrhtpprf_24hr']
+              < 5
+            signal: SAME_IP_DIFF_ACCOUNT_3X_TODAY
+            category: SAME_IP
+            score: -192
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrhtpprf_24hr']
+              >= 5 and outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrhtpprf_24hr']
+              < 10
+            signal: SAME_IP_DIFF_ACCOUNT_5X_TODAY
+            category: SAME_IP
+            score: -240
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrhtpprf_24hr']
+              >= 10
+            signal: SAME_IP_DIFF_ACCOUNT_10X_TODAY
+            category: SAME_IP
+            score: -276
+          - type: group
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrhtpprf_24hr']
+              < 2
+            name: 'Check 90 days: SAME_IP_DIFF_ACCOUNT'
+            comment: If not today check 90 days
+            children:
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrhtpprf_90day']
+                  = 3
+                signal: SAME_IP_DIFF_ACCOUNT_3X_3MONTH
+                category: SAME_IP
+                score: -15
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrhtpprf_90day']
+                  >= 4 and outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrhtpprf_90day']
+                  < 10
+                signal: SAME_IP_DIFF_ACCOUNT_5X_3MONTH
+                category: SAME_IP
+                score: -15
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrhtpprf_90day']
+                  >= 10
+                signal: SAME_IP_DIFF_ACCOUNT_10X_3MONTH
+                category: SAME_IP
+                score: -30
+      - type: group
+        condition: profiling.tcp_connection[HTTPS_PROFILING].network_prefix != null
+          and identity[ACCOUNT].customer_token.customer_token != null
+        name: 'Checking: SAME_IP_NETWORK_DIFF_ACCOUNT'
+        comment: Same same ip network diff account
+        children:
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ntwprfhtpprf_24hr']
+              >= 100
+            signal: SAME_IP_NETWORK_DIFF_ACCOUNT_NOISY
+            comment: Identifier is noisy, consider downweight
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ntwprfhtpprf_24hr']
+              = 2
+            signal: SAME_IP_NETWORK_DIFF_ACCOUNT_2X_TODAY
+            category: SAME_IP_NETWORK
+            score: -22
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ntwprfhtpprf_24hr']
+              >= 3 and outcome[CHAMPION].features.general['cnt_csttkn_for_ntwprfhtpprf_24hr']
+              < 5
+            signal: SAME_IP_NETWORK_DIFF_ACCOUNT_3X_TODAY
+            category: SAME_IP_NETWORK
+            score: -64
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ntwprfhtpprf_24hr']
+              >= 5 and outcome[CHAMPION].features.general['cnt_csttkn_for_ntwprfhtpprf_24hr']
+              < 10
+            signal: SAME_IP_NETWORK_DIFF_ACCOUNT_5X_TODAY
+            category: SAME_IP_NETWORK
+            score: -80
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ntwprfhtpprf_24hr']
+              >= 10
+            signal: SAME_IP_NETWORK_DIFF_ACCOUNT_10X_TODAY
+            category: SAME_IP_NETWORK
+            score: -92
+          - type: group
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ntwprfhtpprf_24hr']
+              < 2
+            name: 'Check 90 days: SAME_IP_NETWORK_DIFF_ACCOUNT'
+            comment: If not today check 90 days
+            children:
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ntwprfhtpprf_90day']
+                  = 3
+                signal: SAME_IP_NETWORK_DIFF_ACCOUNT_3X_3MONTH
+                category: SAME_IP_NETWORK
+                score: -5
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ntwprfhtpprf_90day']
+                  >= 4 and outcome[CHAMPION].features.general['cnt_csttkn_for_ntwprfhtpprf_90day']
+                  < 10
+                signal: SAME_IP_NETWORK_DIFF_ACCOUNT_5X_3MONTH
+                category: SAME_IP_NETWORK
+                score: -5
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ntwprfhtpprf_90day']
+                  >= 10
+                signal: SAME_IP_NETWORK_DIFF_ACCOUNT_10X_3MONTH
+                category: SAME_IP_NETWORK
+                score: -10
+      - type: group
+        condition: profiling.tcp_connection[SDK_WIFI].ip_address != null and identity[ACCOUNT].customer_token.customer_token
+          != null
+        name: 'Checking: SAME_IPSDK_DIFF_ACCOUNT'
+        comment: Same same ipsdk diff account
+        children:
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrsdkwf_24hr']
+              >= 50
+            signal: SAME_IPSDK_DIFF_ACCOUNT_NOISY
+            comment: Identifier is noisy, consider downweight
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrsdkwf_24hr']
+              = 2
+            signal: SAME_IPSDK_DIFF_ACCOUNT_2X_TODAY
+            category: SAME_IPSDK
+            score: -22
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrsdkwf_24hr']
+              >= 3 and outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrsdkwf_24hr']
+              < 5
+            signal: SAME_IPSDK_DIFF_ACCOUNT_3X_TODAY
+            category: SAME_IPSDK
+            score: -64
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrsdkwf_24hr']
+              >= 5 and outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrsdkwf_24hr']
+              < 10
+            signal: SAME_IPSDK_DIFF_ACCOUNT_5X_TODAY
+            category: SAME_IPSDK
+            score: -80
+          - type: condition
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrsdkwf_24hr']
+              >= 10
+            signal: SAME_IPSDK_DIFF_ACCOUNT_10X_TODAY
+            category: SAME_IPSDK
+            score: -92
+          - type: group
+            condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrsdkwf_24hr']
+              < 2
+            name: 'Check 90 days: SAME_IPSDK_DIFF_ACCOUNT'
+            comment: If not today check 90 days
+            children:
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrsdkwf_90day']
+                  = 3
+                signal: SAME_IPSDK_DIFF_ACCOUNT_3X_3MONTH
+                category: SAME_IPSDK
+                score: -5
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrsdkwf_90day']
+                  >= 4 and outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrsdkwf_90day']
+                  < 10
+                signal: SAME_IPSDK_DIFF_ACCOUNT_5X_3MONTH
+                category: SAME_IPSDK
+                score: -5
+              - type: condition
+                condition: outcome[CHAMPION].features.general['cnt_csttkn_for_ipadrsdkwf_90day']
+                  >= 10
+                signal: SAME_IPSDK_DIFF_ACCOUNT_10X_3MONTH
+                category: SAME_IPSDK
+                score: -10
+  - type: group
+    condition: 'true'
+    name: Health check
+    children:
+      - type: condition
+        condition: identity[ACCOUNT].customer_token.customer_token = null
+        signal: NO_ACCOUNT
+        category: MISSING_DATA
+        comment: 'Account identifier: identity[ACCOUNT].customer_token.customer_token
+          is not mapped, was not present on request, or not supplied on API call.
+          Ruleset will not return any signals on account risk.'
+      - type: condition
+        condition: profiling.tcp_connection[HTTPS_PROFILING].ip_address = null
+        signal: NO_IP_HTTPS
+        category: PROFILING_ISSUE
+        comment: No HTTPS IP could be profiled. This is unusual as should come direct
+          from CDN
+      - type: condition
+        condition: profiling.source != null AND profiling.device.identifier = null
+        signal: NO_DEVICEID
+        category: PROFILING_ISSUE
+        comment: No Darwinium device could be resolved
+      - type: condition
+        condition: profiling.source != null AND profiling.tcp_connection[PRIMARY].ip_address
+          = null
+        signal: NO_IP
+        category: PROFILING_ISSUE
+        comment: No PRIMARY IP could be profiled
+      - type: condition
+        condition: has(profiling.secure_id.signals,'INVALID_NONCE') AND profiling.replay_count
+          > 1 AND (outcome[CHAMPION].features.general['vlcof_jrnid_bmtactdrt'] > 1
+          or journey_id = null)
+        signal: PROFILING_REUSED
+        category: PROFILING_ABUSED
+        comment: This profiling seen before
+      - type: condition
+        condition: outcome[CHAMPION].features.general['tmsncfrs_jrnid'] > 3600000
+          * 24
+        signal: PROFILING_OLD_POSSIBLY_STOLEN
+        category: PROFILING_ABUSED
+        comment: This journey started more than 24 hours ago. Sometimes means an old
+          user session was stolen.
+      - type: condition
+        condition: profiling.source = 'browser' AND profiling.javascript.os = null
+        signal: NO_JS_PROFILING
+        category: PROFILING_ISSUE
+      - type: condition
+        condition: profiling.source = 'android_sdk' AND profiling.android.sdk_version
+          = null
+        signal: NO_ANDROID_PROFILING
+        category: PROFILING_ISSUE
+        comment: Profiling source recognised as Android but no profiling version present
+      - type: condition
+        condition: profiling.source = 'ios_sdk' AND profiling.ios.sdk_version = null
+        signal: NO_IOS_PROFILING
+        category: PROFILING_ISSUE
+        comment: Profiling source recognised as iOS but no profiling version present
