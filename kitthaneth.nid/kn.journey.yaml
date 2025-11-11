@@ -24,10 +24,13 @@ steps:
       - name: kn_feature
         dependencies:
           - LOCAL.PROFILING
+          - LOCAL.JOURNEY
         generate_features_from: kn.feature.yaml
       - name: kn_rule
         dependencies:
           - face.kn_feature
+          - LOCAL.JOURNEY
+          - LOCAL.PROFILING
         execute_code: kn.rules
 snippets: []
 cookies: []
