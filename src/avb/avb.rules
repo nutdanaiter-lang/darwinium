@@ -1,0 +1,16 @@
+version: 2
+checksum: QMWeQFZYFfLVT9yQ0P87rg==
+decision_type: scoringModel
+rules:
+  - type: condition
+    condition: profiling.android.system.is_jailbroken=TRUE
+    signal: ANDRIOD_ROOTED
+    score: -3333
+    comment: Darwinium has enough evidence to declare device rooted
+    remediations: []
+  - type: condition
+    condition: has(profiling.device.signals, 'ANDRIOD_SDK_EMULATOR')
+    signal: EMULATOR
+    score: -33
+    comment: EMULATOR Device
+    remediations: []

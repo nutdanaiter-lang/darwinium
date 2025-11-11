@@ -6,21 +6,50 @@ steps:
       trigger:
         api_name: ENRICH
     event_type: account_login
-    models: []
+    models:
+      - dependencies:
+          - LOCAL.PROFILING
+          - LOCAL.JOURNEY
+        execute_code: src/general.rules
+        name: general_rl_api
+      - name: ato_rl_api
+        dependencies:
+          - LOCAL.JOURNEY
+          - LOCAL.PROFILING
+        execute_code: src/ato.rules
+      - name: ato_ft_api
+        dependencies:
+          - LOCAL.PROFILING
+          - LOCAL.JOURNEY
+        generate_features_from: src/ato.feature.yaml
+    decision_strategy:
+      name: decision_st_api
+      dependencies: []
+      execute_code: src/decision.strategy
   - step_name: login_failed
     api_event:
       trigger:
         api_name: ENRICH
     event_type: account_login_failed
-  - step_name: login_sucess
-    api_event:
-      trigger:
-        api_name: ENRICH
-    event_type: account_login_success
+    models:
+      - name: avb_rl
+        dependencies:
+          - LOCAL.JOURNEY
+          - LOCAL.PROFILING
+        execute_code: src/avb/avb.rules
+    decision_strategy:
+      name: avb_st
+      dependencies: []
+      execute_code: src/avb/avb.strategy
   - step_name: register
     api_event:
       trigger:
         api_name: ENRICH
     event_type: account_creation
+  - step_name: login_sucess
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: account_login_success
 snippets: []
 cookies: []

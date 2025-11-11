@@ -1,0 +1,11 @@
+version: 2
+checksum: d6ILvJKmqu0fBc2odd9Olg==
+decision_type: decisionOutcome
+rules:
+  - type: condition
+    condition: modelScore('avb') < -3
+    remediations:
+      - type: terminate
+        disposition: challenge
+    signal: AVB_RISK
+    category: Abuse Risk
