@@ -12,7 +12,7 @@ steps:
         api_name: ENRICH
     event_type: account_login
     decision_strategy:
-      name: kn
+      name: kn_strategy
       dependencies: []
       execute_code: kn.strategy
     models:
