@@ -1,0 +1,10 @@
+version: 2
+checksum: N5ZK0icvCndeqsffjL7e+w==
+decision_type: scoringModel
+rules:
+  - type: condition
+    condition: outcome['CHAMPION'].features.general['customer_on_same_device'] > 5
+    signal: customer_on_same_device
+    category: Device Suspicion
+    score: -1000
+    remediations: []

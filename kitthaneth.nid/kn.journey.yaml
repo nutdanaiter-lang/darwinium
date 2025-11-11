@@ -1,5 +1,5 @@
 api_version: darwinium.com/api/journey/v1
-journey_name: login
+journey_name: kn
 steps:
   - step_name: passcode
     api_event:
@@ -16,5 +16,16 @@ steps:
       trigger:
         api_name: ENRICH
     event_type: account_login
+    decision_strategy:
+      name: kn
+      dependencies: []
+      execute_code: kn.strategy
+    models:
+      - name: kn_feature
+        dependencies: []
+        generate_features_from: kn.feature.yaml
+      - name: kn_rule
+        dependencies: []
+        execute_code: kn.rules
 snippets: []
 cookies: []

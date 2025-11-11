@@ -1,0 +1,23 @@
+version: 2
+checksum: SAkQrFGxXWZVglkInq+CMQ==
+decision_type: decisionOutcome
+rules:
+  - type: condition
+    condition: modelScore('kn') <= -1000
+    signal: REJECT
+    category: Risk
+    remediations:
+      - type: terminate
+        disposition: reject
+  - type: condition
+    condition: modelScore('kn') <= -500
+    signal: CHALLENGE
+    remediations:
+      - type: terminate
+        disposition: challenge
+  - type: condition
+    condition: "true"
+    signal: PASS
+    remediations:
+      - type: terminate
+        disposition: pass

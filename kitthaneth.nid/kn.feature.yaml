@@ -1,0 +1,18 @@
+features:
+  - name: customer_on_same_device_7d
+    default_value: 0
+    time_window:
+      days: 7
+    starting: immediately
+    with_scope: same_node_instance
+    find_the:
+      distinct_count_of:
+        attributes:
+          - identity['ACCOUNT'].customer_token.customer_token
+        for_events:
+          event_type: all
+          include_current_event: true
+          with_the_same:
+            - attribute: profiling.device.identifier
+              similarity: 100
+    calculate_quantile: false
