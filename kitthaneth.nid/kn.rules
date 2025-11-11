@@ -1,5 +1,5 @@
 version: 2
-checksum: MpAQPaSvyQOmkAZzC/pmlQ==
+checksum: cqdykELuYny9MrfEhUkMEw==
 decision_type: scoringModel
 rules:
   - type: condition
@@ -7,4 +7,10 @@ rules:
     signal: customer_on_same_device
     category: Device Suspicion
     score: -1000
+    remediations: []
+  - type: condition
+    condition: outcome['CHAMPION'].features.general['customer_on_same_device_7d'] > 3
+    signal: customer_on_same_device
+    category: Device Suspicion
+    score: -500
     remediations: []

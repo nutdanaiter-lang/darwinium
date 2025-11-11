@@ -11,6 +11,22 @@ steps:
       trigger:
         api_name: ENRICH
     event_type: account_login
+    decision_strategy:
+      name: kn
+      dependencies: []
+      execute_code: kn.strategy
+    models:
+      - name: kn_feature
+        dependencies:
+          - LOCAL.PROFILING
+          - LOCAL.JOURNEY
+        generate_features_from: kn.feature.yaml
+      - name: kn_rule
+        dependencies:
+          - LOCAL.PROFILING
+          - LOCAL.JOURNEY
+          - otp.kn_feature
+        execute_code: kn.rules
   - step_name: face
     api_event:
       trigger:
