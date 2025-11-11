@@ -22,10 +22,12 @@ steps:
       execute_code: kn.strategy
     models:
       - name: kn_feature
-        dependencies: []
+        dependencies:
+          - LOCAL.PROFILING
         generate_features_from: kn.feature.yaml
       - name: kn_rule
-        dependencies: []
+        dependencies:
+          - face.kn_feature
         execute_code: kn.rules
 snippets: []
 cookies: []
