@@ -1,7 +1,7 @@
 journeys:
   - default.journey.yaml
   - avb.journey.yaml
-  - kitthaneth.nid/kn.journey.yaml
+  - kn.journey.yaml
 targets:
   - name: cflare
     type: cloudflare

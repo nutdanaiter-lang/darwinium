@@ -11,7 +11,7 @@ features:
           - identity['ACCOUNT'].customer_token.customer_token
         for_events:
           event_type: all
-          include_current_event: true
+          include_current_event: false
           with_the_same:
             - attribute: profiling.device.identifier
               similarity: 100
