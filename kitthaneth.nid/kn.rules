@@ -1,16 +1,16 @@
 version: 2
-checksum: og81FqNt0Ebq4qQ47uzToA==
+checksum: ObRIwiAxSjAl4VmOuZRzwQ==
 decision_type: scoringModel
 rules:
   - type: condition
     condition: outcome[CHAMPION].features.general['cnt_same_device_24h'] > 3
     signal: SAME_DEVICE_24H_3
     category: Device Suspicion
-    score: -500
+    score: -250
     remediations: []
   - type: condition
     condition: outcome[CHAMPION].features.general['cnt_same_device_24h'] > 5
     signal: SAME_DEVICE_24H_5
     category: Device Suspicion
-    score: -1000
+    score: -500
     remediations: []

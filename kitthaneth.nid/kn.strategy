@@ -1,13 +1,7 @@
 version: 2
-checksum: +m6vgOsHXeYEFlVqtXJOBw==
+checksum: l9+E2KaQSIvh6B+vML+dLw==
 decision_type: decisionOutcome
 rules:
-  - type: condition
-    condition: "true"
-    signal: PASS_SAME_DEVICE
-    remediations:
-      - type: terminate
-        disposition: pass
   - type: condition
     condition: modelScore('kn_rule') <= -1000
     signal: REJECT_SAME_DEVICE
@@ -21,3 +15,11 @@ rules:
     remediations:
       - type: terminate
         disposition: challenge
+  - type: condition
+    condition: "true"
+    signal: PASS
+    remediations:
+      - type: terminate
+        disposition: pass
+    comment: First termination result will be used. So ensures the sequence that the
+      fastest, clearest, and most high-impact decisions are made first.
