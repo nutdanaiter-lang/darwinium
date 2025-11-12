@@ -1,7 +1,19 @@
 version: 2
-checksum: ObRIwiAxSjAl4VmOuZRzwQ==
+checksum: GSgA1EaU6i4qsPGbqOEedA==
 decision_type: scoringModel
 rules:
+  - type: condition
+    condition: checkLabelAnyOf('block_list',
+      [identity[ACCOUNT].customer_token.customer_token])
+    signal: LABEL_ALLOWLIST_CUSTOMER
+    score: -1000
+    remediations: []
+  - type: condition
+    condition: checkLabelAnyOf('allow_list',
+      [identity[ACCOUNT].customer_token.customer_token])
+    signal: LABEL_ALLOWLIST_CUSTOMER
+    score: 1000
+    remediations: []
   - type: condition
     condition: outcome[CHAMPION].features.general['cnt_same_device_24h'] > 3
     signal: SAME_DEVICE_24H_3
@@ -13,4 +25,9 @@ rules:
     signal: SAME_DEVICE_24H_5
     category: Device Suspicion
     score: -500
+    remediations: []
+  - type: condition
+    condition: "false"
+    signal: INFO
+    comment: Score max 1000, min -1000. Add up score won't be exceeded Min and Max
     remediations: []
