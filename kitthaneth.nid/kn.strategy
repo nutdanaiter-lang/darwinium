@@ -1,23 +1,23 @@
 version: 2
-checksum: mrSt2VbzPTNqIVkblmNoXg==
+checksum: GX6b6VqyG43FU4MvZXXz+Q==
 decision_type: decisionOutcome
 rules:
   - type: condition
     condition: modelScore('kn_rule') <= -1000
-    signal: REJECT
+    signal: REJECT_SAME_DEVICE
     category: Risk
     remediations:
       - type: terminate
         disposition: reject
   - type: condition
-    condition: modelScore('kn_rule') <= -500
-    signal: CHALLENGE
+    condition: modelScore('kn_rule') > -1000 and modelScore('kn_rule') <= -500
+    signal: CHALLENGE_SAME_DEVICE
     remediations:
       - type: terminate
         disposition: challenge
   - type: condition
     condition: "true"
-    signal: PASS
+    signal: PASS_SAME_DEVICE
     remediations:
       - type: terminate
         disposition: pass
