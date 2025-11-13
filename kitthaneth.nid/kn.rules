@@ -1,18 +1,18 @@
 version: 2
-checksum: GSgA1EaU6i4qsPGbqOEedA==
+checksum: 2E+mxZa14ecodPBxWQOH1A==
 decision_type: scoringModel
 rules:
   - type: condition
     condition: checkLabelAnyOf('block_list',
       [identity[ACCOUNT].customer_token.customer_token])
-    signal: LABEL_ALLOWLIST_CUSTOMER
+    signal: LABEL_BLOCKLIST_CUSTOMER
     score: -1000
     remediations: []
   - type: condition
     condition: checkLabelAnyOf('allow_list',
       [identity[ACCOUNT].customer_token.customer_token])
     signal: LABEL_ALLOWLIST_CUSTOMER
-    score: 1000
+    score: 5000
     remediations: []
   - type: condition
     condition: outcome[CHAMPION].features.general['cnt_same_device_24h'] > 3

@@ -33,5 +33,40 @@ steps:
         api_name: ENRICH
     event_type: account_login
     models: []
+  - step_name: register
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: account_creation
+  - step_name: updateProfile
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: account_details_change
+  - step_name: applyProduct
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: account_creation
+  - step_name: deposit
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: deposit
+  - step_name: withdrawal
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: withdrawal
+  - step_name: transfer
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: payment
+  - step_name: payment
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: payment
 snippets: []
 cookies: []
