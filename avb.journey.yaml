@@ -37,6 +37,11 @@ steps:
           - LOCAL.JOURNEY
           - LOCAL.PROFILING
         execute_code: src/avb/avb.rules
+      - name: avb_ft
+        dependencies:
+          - LOCAL.PROFILING
+          - LOCAL.JOURNEY
+        generate_features_from: src/avb/avb.feature.yaml
     decision_strategy:
       name: avb_st
       dependencies: []
