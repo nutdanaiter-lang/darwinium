@@ -1,5 +1,5 @@
 version: 2
-checksum: 30biUZyNSzdLZrTznR9M4g==
+checksum: Ccvcm5zPkYQDYFquwW0ppQ==
 decision_type: decisionOutcome
 rules:
   - type: condition
@@ -9,3 +9,4 @@ rules:
         disposition: challenge
     signal: AVB_RISK
     category: Abuse Risk
+    score: -100
