@@ -1,5 +1,5 @@
 version: 2
-checksum: JC80rMfP83ouNQST5jJ/sQ==
+checksum: QwDpb60K4ORbrNoNT4J05A==
 decision_type: decisionOutcome
 rules:
   - type: condition
@@ -24,3 +24,14 @@ rules:
         label_add_contexts:
           - 300000
           - 7777
+  - type: condition
+    condition: feature('cnt_login_failed_1min') > 1
+    signal: AVB_LOGIN_FAIL
+    remediations:
+      - type: terminate
+        disposition: reject
+      - type: addLabel
+        label_id: 8150
+        label_attributes: []
+        label_add_contexts:
+          - 6840
