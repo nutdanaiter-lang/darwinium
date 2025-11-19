@@ -4,15 +4,15 @@
 // ---------------------------------------------------------------------
 
 // Sigmoid logistic function for probability(1)
-function sigmoid(z: f64): f64 {
+function sigmoid(z) {
   return 1.0 / (1.0 + Math.exp(-z));
 }
 
 // Main scoring function executed by Darwinium
-export function score(input: Map<string,f64>): f64 {
+export function score(input) {
 
   // Retrieve feature safely with default 0
-  function getFeature(name: string): f64 {
+  function getFeature(name: string) {
     if (input.has(name)) {
       return input.get(name);
     }
@@ -31,7 +31,7 @@ export function score(input: Map<string,f64>): f64 {
   // -------------------------------------------------------------------
   // Score Accumulator (initialScore = 0.0 from PMML)
   // -------------------------------------------------------------------
-  let s: f64 = 0.0;
+  let s = 0.0;
 
   // -------------------------------------------------------------------
   // Characteristic: ip_risk
