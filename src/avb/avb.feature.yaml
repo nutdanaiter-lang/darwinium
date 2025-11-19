@@ -25,4 +25,5 @@ features:
           event_type:
             - account_login
           include_current_event: false
-          with_the_same: []
+          with_the_same:
+            - identity['ACCOUNT'].login.login
