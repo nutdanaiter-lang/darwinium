@@ -14,3 +14,15 @@ features:
             - identity['ACCOUNT'].customer_token.customer_token
     calculate_quantile: true
     starting: immediately
+  - name: account_age_days
+    default_value: 0
+    time_window: all
+    starting: immediately
+    with_scope: same_node_instance
+    find_the:
+      time_since_first:
+        events:
+          event_type:
+            - account_login
+          include_current_event: false
+          with_the_same: []

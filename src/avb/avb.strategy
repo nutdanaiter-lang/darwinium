@@ -1,5 +1,5 @@
 version: 2
-checksum: e7x3a5EPHPpw8k/jy/hepQ==
+checksum: XFCtQoOFC/+NP5aGPRF6MQ==
 decision_type: decisionOutcome
 rules:
   - type: condition
@@ -21,18 +21,4 @@ rules:
         disposition: challenge
     signal: AVB_RISK
     category: Abuse Risk
-    score: -100
-  - type: condition
-    condition: modelScore('cnt_cus_token_for_dvcid_1hr') > 0
-    signal: AVB_BOT
-    category: Bot
-    score: -20
-    remediations:
-      - type: terminate
-        disposition: alert
-      - type: addLabel
-        label_id: 7130
-        label_attributes: []
-        label_add_contexts:
-          - 300000
-          - 7777
+    score: 3
