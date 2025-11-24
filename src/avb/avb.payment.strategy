@@ -1,9 +1,9 @@
 version: 2
-checksum: Eq0JXbAp9Xh/l8N2MQ9k/w==
+checksum: FhpiZ3NkXOzm5/iTA7Q0Zg==
 decision_type: decisionOutcome
 rules:
   - type: condition
-    condition: modelScore('avb_payment_rl') < -1000
+    condition: modelScore('avb_payment_rl') < -800
     signal: AVB_PAYMENT_RISK
     category: Abuse Risk
     score: -30
