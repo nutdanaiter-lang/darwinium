@@ -1,9 +1,9 @@
 version: 2
-checksum: 2iYmFKf6rqsyhYHvwoTisg==
+checksum: EiCUplF42J39w61rWgP1Gg==
 decision_type: scoringModel
 rules:
   - type: condition
-    condition: payment.gateway_provider != "Stripe"
+    condition: payment.gateway_provider != "stripe"
     signal: PAYMENT_GATEWAY_RISK
     category: Abuse Risk
     score: -3333
