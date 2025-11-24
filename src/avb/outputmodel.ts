@@ -23,10 +23,7 @@ export function score(input) {
   // Extract Darwinium feature inputs
   // -------------------------------------------------------------------
   let ip_risk            = getFeature("AVB_RISK");
-  let device_reputation  = getFeature("device_reputation");
-  let email_age_days     = getFeature("email_age_days");
-  let txn_velocity       = getFeature("txn_velocity");
-  let user_tenure_days   = getFeature("user_tenure_days");
+
 
   // -------------------------------------------------------------------
   // Score Accumulator (initialScore = 0.0 from PMML)
@@ -43,41 +40,6 @@ export function score(input) {
     s += 0.3;
   } else if (ip_risk > 0.4) {
     s += 0.1;
-  }
-
-  // -------------------------------------------------------------------
-  // Characteristic: device_reputation
-  //   partialScore = 0.25 when device_reputation < 0.5
-  // -------------------------------------------------------------------
-  if (device_reputation < 0.5) {
-    s += 0.25;
-  }
-
-  // -------------------------------------------------------------------
-  // Characteristic: email_age_days
-  //   partialScore = 0.20 when email_age_days < 30
-  //   partialScore = 0.05 when email_age_days < 90
-  // -------------------------------------------------------------------
-  if (email_age_days < 30) {
-    s += 0.20;
-  } else if (email_age_days < 90) {
-    s += 0.05;
-  }
-
-  // -------------------------------------------------------------------
-  // Characteristic: txn_velocity
-  //   partialScore = 0.35 when txn_velocity > 10
-  // -------------------------------------------------------------------
-  if (txn_velocity > 10) {
-    s += 0.35;
-  }
-
-  // -------------------------------------------------------------------
-  // Characteristic: user_tenure_days
-  //   partialScore = 0.30 when user_tenure_days < 14
-  // -------------------------------------------------------------------
-  if (user_tenure_days < 14) {
-    s += 0.30;
   }
 
   // -------------------------------------------------------------------
