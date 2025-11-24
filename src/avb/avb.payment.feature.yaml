@@ -1,14 +1,7 @@
 features:
-  - name: payment_failed
+  - name: ""
     default_value: 0
     time_window: all
     starting: immediately
     with_scope: same_node_instance
-    find_the:
-      velocity_of:
-        for_events:
-          event_type:
-            - payment
-          include_current_event: true
-          with_the_same:
-            - identity['ACCOUNT'].customer_token.customer_token
+    find_the: {}
