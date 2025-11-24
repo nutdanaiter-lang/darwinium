@@ -41,6 +41,11 @@ steps:
           - LOCAL.PROFILING
           - LOCAL.JOURNEY
         generate_features_from: src/avb/avb.payment.rules
+      - name: payment_ft_api
+        dependencies:
+          - LOCAL.PROFILING
+          - LOCAL.JOURNEY
+        execute_code: src/avb/avb.payment.feature.yaml
   - step_name: login_failed
     api_event:
       trigger:
