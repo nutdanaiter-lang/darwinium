@@ -26,6 +26,21 @@ steps:
       name: decision_st_api
       dependencies: []
       execute_code: src/decision.strategy
+  - step_name: payment
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: MiscOther
+    decision_strategy:
+      name: decision_st_payment_api
+      dependencies: []
+      execute_code: src/avb/avb.payment.strategy
+    models:
+      - name: avb_payment_rl
+        dependencies:
+          - LOCAL.PROFILING
+          - LOCAL.JOURNEY
+        generate_features_from: src/avb/avb.payment.rules
   - step_name: login_failed
     api_event:
       trigger:
@@ -37,15 +52,6 @@ steps:
           - LOCAL.JOURNEY
           - LOCAL.PROFILING
         execute_code: src/avb/avb.rules
-      - name: avb_ft
-        dependencies:
-          - LOCAL.PROFILING
-          - LOCAL.JOURNEY
-        generate_features_from: src/avb/avb.feature.yaml
-      - name: model
-        dependencies:
-          - LOCAL.JOURNEY
-        execute_code: src/avb/outputmodel.ts
     decision_strategy:
       name: avb_st
       dependencies: []
@@ -55,5 +61,10 @@ steps:
       trigger:
         api_name: ENRICH
     event_type: account_creation
+  - step_name: login_sucess
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: account_login_success
 snippets: []
 cookies: []
