@@ -11,4 +11,4 @@ features:
             - payment
           include_current_event: false
           with_the_same:
-            - identity['ACCOUNT'].customer_token.customer_token
+            - custom_identifier['CUSTOM_IDENTIFIER_1'].identifier
