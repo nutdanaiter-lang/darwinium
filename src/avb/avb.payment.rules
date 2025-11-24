@@ -1,0 +1,10 @@
+version: 2
+checksum: rXUYYDqeCmqwNlH+ylIBZw==
+decision_type: scoringModel
+rules:
+  - type: condition
+    condition: payment.amount < 100 OR payment.amount > 10000
+    signal: PAYMENT_EXCEED_LIMIT
+    category: Abuse Risk
+    score: -33
+    remediations: []

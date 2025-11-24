@@ -1,0 +1,20 @@
+version: 2
+checksum: kVjPGuvXWj5MWf4I7INC7Q==
+decision_type: decisionOutcome
+rules:
+  - type: condition
+    condition: modelScore('avb_payment_rl') < -3
+    signal: AVB_PAYMENT_RISK
+    category: Abuse Risk
+    score: 3
+    remediations:
+      - type: terminate
+        disposition: challenge
+  - type: condition
+    condition: payment.gateway_provider != "Stripe"
+    signal: AVB_PAYMENT_GATEWAY_RISK
+    category: Abuse Risk
+    score: -11
+    remediations:
+      - type: terminate
+        disposition: reject
