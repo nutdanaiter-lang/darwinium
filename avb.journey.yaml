@@ -31,16 +31,31 @@ steps:
       trigger:
         api_name: ENRICH
     event_type: payment
-    decision_strategy:
-      name: decision_st_payment_api
-      dependencies: []
-      execute_code: src/avb/avb.payment.strategy
     models:
+      - dependencies:
+          - LOCAL.PROFILING
+          - LOCAL.JOURNEY
+        execute_code: src/general.rules
+        name: general_rl_api
+      - name: ato_rl_api
+        dependencies:
+          - LOCAL.JOURNEY
+          - LOCAL.PROFILING
+        execute_code: src/ato.rules
       - name: avb_payment_rl
         dependencies:
           - LOCAL.PROFILING
           - LOCAL.JOURNEY
-        generate_features_from: src/avb/avb.payment.rules
+        execute_code: src/avb/avb.payment.rules
+      - name: ato_ft_api
+        dependencies:
+          - LOCAL.PROFILING
+          - LOCAL.JOURNEY
+        generate_features_from: src/ato.feature.yaml
+    decision_strategy:
+      name: decision_st_api
+      dependencies: []
+      execute_code: src/avb/avb.payment.strategy
   - step_name: login_failed
     api_event:
       trigger:
