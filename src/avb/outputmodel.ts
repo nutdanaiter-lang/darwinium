@@ -4,29 +4,27 @@
 // ---------------------------------------------------------------------
 
 // Sigmoid logistic function for probability(1)
-function sigmoid(z) {
+function sigmoid(z: number): number {
   return 1.0 / (1.0 + Math.exp(-z));
 }
 
 // Main scoring function executed by Darwinium
-export function score(input) {
+export function score(input: Map<string, number>): number {
 
   // Retrieve feature safely with default 0
-  function getFeature(name: string) {
-    if (input.has(name)) {
-      return input.get(name);
-    }
-    return 0.0;
+  function getFeature(input: Map<string, number>, name: string): number {
+    const val = input.get(name);
+    return val != null ? val : 0.0;
   }
 
   // -------------------------------------------------------------------
   // Extract Darwinium feature inputs
   // -------------------------------------------------------------------
-  let ip_risk            = getFeature("AVB_RISK");
-  let device_reputation  = getFeature("device_reputation");
-  let email_age_days     = getFeature("email_age_days");
-  let txn_velocity       = getFeature("txn_velocity");
-  let user_tenure_days   = getFeature("user_tenure_days");
+  let ip_risk            = getFeature(input, "AVB_RISK");
+  let device_reputation  = getFeature(input, "device_reputation");
+  let email_age_days     = getFeature(input, "email_age_days");
+  let txn_velocity       = getFeature(input, "txn_velocity");
+  let user_tenure_days   = getFeature(input, "user_tenure_days");
 
   // -------------------------------------------------------------------
   // Score Accumulator (initialScore = 0.0 from PMML)
@@ -87,6 +85,11 @@ export function score(input) {
   let probability = sigmoid(s);
 
   return probability;
+}
+
+// **Entry point expected by loader**
+export function modelMain(input: Map<string, number>): number {
+  return score(input);
 }
 
 // ---------------------------------------------------------------------
