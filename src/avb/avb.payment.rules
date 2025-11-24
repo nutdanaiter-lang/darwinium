@@ -1,16 +1,16 @@
 version: 2
-checksum: IR9gWAvh/C/lqkpnuhuqig==
+checksum: 2iYmFKf6rqsyhYHvwoTisg==
 decision_type: scoringModel
 rules:
-  - type: condition
-    condition: payment.amount < 100 OR payment.amount > 10000
-    signal: PAYMENT_EXCEED_LIMIT
-    category: Abuse Risk
-    score: -33
-    remediations: []
   - type: condition
     condition: payment.gateway_provider != "Stripe"
     signal: PAYMENT_GATEWAY_RISK
     category: Abuse Risk
     score: -3333
+    remediations: []
+  - type: condition
+    condition: payment.amount < 100 OR payment.amount > 10000
+    signal: PAYMENT_EXCEED_LIMIT
+    category: Abuse Risk
+    score: -33
     remediations: []
