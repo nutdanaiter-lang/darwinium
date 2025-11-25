@@ -1,5 +1,5 @@
 version: 2
-checksum: FhpiZ3NkXOzm5/iTA7Q0Zg==
+checksum: cagJb+D2V6ShMT5RDhlK+A==
 decision_type: decisionOutcome
 rules:
   - type: condition
@@ -15,6 +15,14 @@ rules:
     signal: AVB_PAYMENT_RISK
     category: Abuse Risk
     score: -5
+    remediations:
+      - type: terminate
+        disposition: challenge
+  - type: condition
+    condition: modelScore("FraudModel") > 0
+    signal: AVB_PAYMENT_MODEL
+    category: Abuse Risk
+    score: -30
     remediations:
       - type: terminate
         disposition: challenge
