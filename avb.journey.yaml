@@ -42,11 +42,11 @@ steps:
           - LOCAL.JOURNEY
           - LOCAL.PROFILING
         execute_code: src/ato.rules
-      - name: avb_payment_rl
+      - name: avb_payment_model
         dependencies:
           - LOCAL.PROFILING
           - LOCAL.JOURNEY
-        execute_code: src/avb/avb.payment.rules
+        execute_code: src/avb/outputmodel.ts
       - name: ato_ft_api
         dependencies:
           - LOCAL.PROFILING

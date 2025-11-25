@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PMML version="4.4">
+  <Header>
+    <Application name="PaymentAmountModel" version="1.0"/>
+  </Header>
+
+  <DataDictionary>
+    <DataField name="payment.amount" optype="continuous" dataType="double"/>
+    <DataField name="score" optype="continuous" dataType="double"/>
+  </DataDictionary>
+
+  <TreeModel modelName="PaymentAmountTreeModel"
+             functionName="regression"
+             splitCharacteristic="binarySplit">
+
+    <MiningSchema>
+      <MiningField name="payment.amount" usageType="active"/>
+      <MiningField name="score" usageType="predicted"/>
+    </MiningSchema>
+
+    <Output>
+      <OutputField name="score"
+                   feature="predictedValue"
+                   dataType="double"
+                   optype="continuous"/>
+    </Output>
+
+    <Node score="0">
+      <True/>
+
+      <Node score="-33">
+        <SimplePredicate field="payment.amount" operator="lessThan" value="100"/>
+      </Node>
+
+      <Node score="-33">
+        <SimplePredicate field="payment.amount" operator="greaterThan" value="10000"/>
+      </Node>
+
+      <Node score="0">
+        <True/>
+      </Node>
+
+    </Node>
+
+  </TreeModel>
+</PMML>
