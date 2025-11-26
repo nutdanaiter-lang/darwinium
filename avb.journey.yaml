@@ -46,6 +46,7 @@ steps:
         dependencies:
           - LOCAL.PROFILING
           - LOCAL.JOURNEY
+          - LOCAL.JOURNEY_MODEL
         execute_code: src/avb/outputmodel.ts
       - name: ato_ft_api
         dependencies:
@@ -53,9 +54,9 @@ steps:
           - LOCAL.JOURNEY
         generate_features_from: src/ato.feature.yaml
     decision_strategy:
-      name: payment_model_st
+      name: decision_st_api
       dependencies: []
-      execute_code: src/avb/outputmodel.ts
+      execute_code: src/avb/avb.payment.strategy
   - step_name: login_failed
     api_event:
       trigger:
