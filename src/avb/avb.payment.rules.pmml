@@ -1,56 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PMML version="4.4">
   <Header>
-    <Application name="AvbPaymentScorecard" version="1.0"/>
+    <Application name="AvbPaymentModel" version="1.0"/>
   </Header>
 
   <DataDictionary>
     <DataField name="payment.amount" optype="continuous" dataType="double"/>
-    <DataField name="score" optype="continuous" dataType="double"/>
+    <DataField name="fraud" optype="categorical" dataType="integer">
+      <Value value="0"/>
+      <Value value="1"/>
+    </DataField>
   </DataDictionary>
 
-  <Scorecard modelName="AvbPaymentScorecardModel"
-             functionName="regression"
-             initialScore="0"
-             useReasonCodes="true">
+  <TreeModel modelName="FraudModel"
+             functionName="classification"
+             splitCharacteristic="binarySplit">
 
     <MiningSchema>
       <MiningField name="payment.amount" usageType="active"/>
-      <MiningField name="score" usageType="predicted"/>
+      <MiningField name="fraud" usageType="predicted"/>
     </MiningSchema>
 
     <Output>
-      <OutputField name="modelScore"
-                   feature="predictedValue"
+      <OutputField name="probability(1)"
+                   feature="probability"
+                   value="1"
                    dataType="double"
                    optype="continuous"/>
     </Output>
 
-    <Characteristics>
+    <Node score="0">
+      <True/>
 
-      <Characteristic name="AmountRule"
-                      reasonCode="amount_rule"
-                      baselineScore="0">
+      <Node score="1">
+        <SimplePredicate field="payment.amount" operator="lessThan" value="100"/>
+        <ScoreDistribution value="1" recordCount="1"/>
+        <ScoreDistribution value="0" recordCount="0"/>
+      </Node>
 
-        <Attribute partialScore="-33">
-          <SimplePredicate field="payment.amount"
-                           operator="lessThan"
-                           value="100"/>
-        </Attribute>
+      <Node score="1">
+        <SimplePredicate field="payment.amount" operator="greaterThan" value="10000"/>
+        <ScoreDistribution value="1" recordCount="1"/>
+        <ScoreDistribution value="0" recordCount="0"/>
+      </Node>
 
-        <Attribute partialScore="-33">
-          <SimplePredicate field="payment.amount"
-                           operator="greaterThan"
-                           value="10000"/>
-        </Attribute>
+      <ScoreDistribution value="1" recordCount="0"/>
+      <ScoreDistribution value="0" recordCount="1"/>
 
-        <Attribute partialScore="0">
-          <True/>
-        </Attribute>
+    </Node>
 
-      </Characteristic>
-
-    </Characteristics>
-
-  </Scorecard>
+  </TreeModel>
 </PMML>
