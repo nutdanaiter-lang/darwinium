@@ -1,5 +1,5 @@
 version: 2
-checksum: YSWfuRh+PNkt3mJKWjWqJA==
+checksum: tQIJppzJd6t6qiTwtYO1pA==
 decision_type: decisionOutcome
 rules:
   - type: condition
@@ -19,8 +19,8 @@ rules:
       - type: terminate
         disposition: challenge
   - type: condition
-    condition: outcome['CHAMPION'].models.score["payment.avb_payment_model"] > 0
-    signal: AVB_PAYMENT_MODEL
+    condition: modelScore("avb_payment_model") > 0
+    signal: AVB_PAYMENT_MODEL_RISK
     category: Abuse Risk
     score: -30
     remediations:
