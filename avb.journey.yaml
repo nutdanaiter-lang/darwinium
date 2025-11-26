@@ -53,9 +53,9 @@ steps:
           - LOCAL.JOURNEY
         generate_features_from: src/ato.feature.yaml
     decision_strategy:
-      name: decision_st_api
+      name: payment_model_st
       dependencies: []
-      execute_code: src/avb/avb.payment.strategy
+      execute_code: src/avb/outputmodel.ts
   - step_name: login_failed
     api_event:
       trigger:
