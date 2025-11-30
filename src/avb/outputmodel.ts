@@ -1,3 +1,4 @@
+
 import {  ModelResult, realMapAttributeGetKey, modelResultSuccess } from "darwinium";
 // ---------------------------------------------------------------------
 // Auto-generated AssemblyScript model
@@ -45,6 +46,42 @@ export function score(input: Map<string, number>): number {
   }
 
   // -------------------------------------------------------------------
+
+  // Characteristic: device_reputation
+  //   partialScore = 0.25 when device_reputation < 0.5
+  // -------------------------------------------------------------------
+  if (device_reputation < 0.5) {
+    s += 0.25;
+  }
+
+  // -------------------------------------------------------------------
+  // Characteristic: email_age_days
+  //   partialScore = 0.20 when email_age_days < 30
+  //   partialScore = 0.05 when email_age_days < 90
+  // -------------------------------------------------------------------
+  if (email_age_days < 30) {
+    s += 0.20;
+  } else if (email_age_days < 90) {
+    s += 0.05;
+  }
+
+  // -------------------------------------------------------------------
+  // Characteristic: txn_velocity
+  //   partialScore = 0.35 when txn_velocity > 10
+  // -------------------------------------------------------------------
+  if (txn_velocity > 10) {
+    s += 0.35;
+  }
+
+  // -------------------------------------------------------------------
+  // Characteristic: user_tenure_days
+  //   partialScore = 0.30 when user_tenure_days < 14
+  // -------------------------------------------------------------------
+  if (user_tenure_days < 14) {
+    s += 0.30;
+  }
+
+  // -------------------------------------------------------------------
   // Convert score → probability(1)
   // PMML option: -p "probability(1)"
   // -------------------------------------------------------------------
@@ -53,6 +90,7 @@ export function score(input: Map<string, number>): number {
   return probability;
 }
 
+// **Entry point expected by loader**>>>>>>> 76bb468 (fix conflict)
 export function modelMain() : ModelResult {
   let payment_amount_present : bool = (realMapAttributeContainsKey (21530671054849, "payment.amount"));
   let payment_amount : f64 = payment_amount_present ? realMapAttributeGetKey (21530671054849, "payment.amount") : 0;
@@ -71,3 +109,4 @@ export function modelMain() : ModelResult {
 // ---------------------------------------------------------------------
 // END OF FILE
 // ---------------------------------------------------------------------
+
