@@ -2,6 +2,7 @@ journeys:
   - default.journey.yaml
   - avb.journey.yaml
   - kn.journey.yaml
+  - ritt.journey.yaml
 targets:
   - name: cflare
     type: cloudflare
