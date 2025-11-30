@@ -1,6 +1,25 @@
-
 api_version: darwinium.com/api/journey/v1
 journey_name: rit
-steps: []
+steps:
+  - step_name: new API step
+    api_event:
+      trigger:
+        api_name: ENRICH
+    event_type: api_request
+  - step_name: new proxy step
+    proxy_event:
+      url: /api/test
+      method: GET
+      url_match_type: Exact
+      request:
+        multipart_body_rules: []
+        header_rules: []
+        url_rule:
+          query: []
+      response:
+        multipart_body_rules: []
+        header_rules: []
+    event_type: MiscOther
+    models: []
 snippets: []
 cookies: []
